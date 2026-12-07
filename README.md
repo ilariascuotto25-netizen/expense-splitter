@@ -23,6 +23,10 @@ npm test         # run the settle-up math tests
 npm run build    # build for production into dist/
 ```
 
+## Deploy
+
+Every push to `main` builds the app and publishes it to GitHub Pages (`.github/workflows/deploy.yml`). In the repo's **Settings → Pages**, set **Source** to **GitHub Actions**.
+
 ## How the math works
 
 All money is stored in whole cents, so there are no rounding errors. When a cost doesn't divide evenly, the leftover cents go to the first people in the split, so the shares always add up to the total. Settle-up matches the person who owes the most with the person who is owed the most, again and again, which needs at most *n − 1* payments for *n* people. See `src/lib/settle.ts`.
