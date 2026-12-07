@@ -1,4 +1,4 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
 import { balancesFor, eventTypeLabel, paymentFor } from '../lib/events';
 import { formatMoney } from '../lib/format';
 import { createPerson, expensesInvolving, newId } from '../lib/people';
@@ -6,6 +6,7 @@ import { routes } from '../lib/router';
 import { computeSettlements } from '../lib/settle';
 import type { Currency, Expense, Person, Settlement, SplitEvent } from '../lib/types';
 import { BalancesPanel } from './BalancesPanel';
+import { Dialog } from './Dialog';
 import { EventIcon } from './EventIcon';
 import { ExpenseForm } from './ExpenseForm';
 import { ExpenseList } from './ExpenseList';
@@ -27,6 +28,7 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
   const peopleById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
   const balances = useMemo(() => balancesFor(event), [event]);
   const settlements = useMemo(() => computeSettlements(balances), [balances]);
+  const [addingExpense, setAddingExpense] = useState(false);
 
   function addPerson(name: string): string | null {
     const trimmed = name.trim();
@@ -47,6 +49,7 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
 
   function addExpense(expense: Omit<Expense, 'id'>) {
     onUpdate((e) => ({ ...e, expenses: [...e.expenses, { ...expense, id: newId() }] }), `Added “${expense.description}”`);
+    setAddingExpense(false);
   }
 
   function removeExpense(expense: Expense) {
@@ -111,7 +114,6 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
       <div className="layout">
         <div className="layout__main">
           <PeoplePanel people={people} onAdd={addPerson} onRemove={removePerson} />
-          <ExpenseForm people={people} currency={currency} onAdd={addExpense} />
         </div>
         <div className="layout__side">
           <BalancesPanel
@@ -121,9 +123,25 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
             currency={currency}
             onSettle={settle}
           />
-          <ExpenseList expenses={expenses} people={peopleById} currency={currency} onRemove={removeExpense} />
+          <ExpenseList
+            expenses={expenses}
+            people={peopleById}
+            currency={currency}
+            onRemove={removeExpense}
+            onAdd={() => setAddingExpense(true)}
+            canAdd={people.length >= 2}
+          />
         </div>
       </div>
+
+      <Dialog
+        open={addingExpense}
+        onClose={() => setAddingExpense(false)}
+        title="Add an expense"
+        description={event.name}
+      >
+        <ExpenseForm people={people} currency={currency} onAdd={addExpense} />
+      </Dialog>
     </>
   );
 }

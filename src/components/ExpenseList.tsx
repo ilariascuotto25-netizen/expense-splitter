@@ -7,17 +7,18 @@ interface Props {
   people: Map<string, Person>;
   currency: Currency;
   onRemove: (expense: Expense) => void;
+  onAdd: () => void;
+  /** False until the group has at least two people. */
+  canAdd: boolean;
 }
 
-export function ExpenseList({ expenses, people, currency, onRemove }: Props) {
+export function ExpenseList({ expenses, people, currency, onRemove, onAdd, canAdd }: Props) {
   const sorted = [...expenses].reverse().sort((a, b) => b.date.localeCompare(a.date));
 
   return (
     <section className="card card--list" aria-labelledby="list-heading">
       <header className="card__header">
-        <h2 id="list-heading">
-          <span className="card__step" aria-hidden="true">04</span> History
-        </h2>
+        <h2 id="list-heading">Expenses</h2>
         <span className="pill">{expenses.length}</span>
       </header>
 
@@ -70,6 +71,16 @@ export function ExpenseList({ expenses, people, currency, onRemove }: Props) {
           })}
         </ul>
       )}
+
+      <div className="card__footer">
+        <button type="button" className="btn btn--primary btn--lg btn--block" onClick={onAdd} disabled={!canAdd}>
+          <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+            <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+          </svg>
+          Add expense
+        </button>
+        {!canAdd && <p className="card__hint">Add at least two people to the crew first.</p>}
+      </div>
     </section>
   );
 }

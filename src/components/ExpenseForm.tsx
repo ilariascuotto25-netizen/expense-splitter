@@ -32,7 +32,6 @@ export function ExpenseForm({ people, currency, onAdd }: Props) {
     });
   }, [peopleKey]);
 
-  const disabled = people.length < 2;
   const cents = parseAmount(amount);
   const share = cents && splitAmong.length ? splitEvenly(cents, splitAmong.length)[0] : null;
   const allSelected = splitAmong.length === people.length;
@@ -56,120 +55,107 @@ export function ExpenseForm({ people, currency, onAdd }: Props) {
     setDescription('');
     setAmount('');
     setErrors({});
-    document.getElementById('expense-description')?.focus();
-    // Keep the payer: people often log several of their own expenses in a row.
   }
 
   return (
-    <section className="card card--form" aria-labelledby="add-heading">
-      <header className="card__header">
-        <h2 id="add-heading">
-          <span className="card__step" aria-hidden="true">02</span> Add an expense
-        </h2>
-      </header>
+    <form className="expense-form" onSubmit={handleSubmit} noValidate>
+      <fieldset className="field field--wide payer">
+        <legend>Who paid?</legend>
+        <div className="split__options">
+          {people.map((p) => (
+            <label key={p.id} className={`toggle toggle--radio${paidBy === p.id ? ' toggle--on' : ''}`}>
+              <input
+                type="radio"
+                name="expense-payer"
+                value={p.id}
+                checked={paidBy === p.id}
+                onChange={() => setPaidBy(p.id)}
+              />
+              <Avatar person={p} size="sm" />
+              <span>{p.name}</span>
+            </label>
+          ))}
+        </div>
+      </fieldset>
 
-      {disabled ? (
-        <p className="muted">You need at least two people before adding expenses.</p>
-      ) : (
-        <form className="expense-form" onSubmit={handleSubmit} noValidate>
-          <fieldset className="field field--wide payer">
-            <legend>Who paid?</legend>
-            <div className="split__options">
-              {people.map((p) => (
-                <label key={p.id} className={`toggle toggle--radio${paidBy === p.id ? ' toggle--on' : ''}`}>
-                  <input
-                    type="radio"
-                    name="expense-payer"
-                    value={p.id}
-                    checked={paidBy === p.id}
-                    onChange={() => setPaidBy(p.id)}
-                  />
-                  <Avatar person={p} size="sm" />
-                  <span>{p.name}</span>
-                </label>
-              ))}
-            </div>
-          </fieldset>
+      <div className="field field--wide">
+        <label htmlFor="expense-description">What for?</label>
+        <input
+          id="expense-description"
+          type="text"
+          data-autofocus
+          placeholder="Dinner, taxi, tickets…"
+          maxLength={60}
+          value={description}
+          onChange={(e) => setDescription(e.target.value)}
+          aria-invalid={errors.description ? true : undefined}
+          aria-describedby={errors.description ? 'description-error' : undefined}
+        />
+        {errors.description && <p id="description-error" className="field-error">{errors.description}</p>}
+      </div>
 
-          <div className="field field--wide">
-            <label htmlFor="expense-description">What for?</label>
-            <input
-              id="expense-description"
-              type="text"
-              placeholder="Dinner, taxi, tickets…"
-              maxLength={60}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              aria-invalid={errors.description ? true : undefined}
-              aria-describedby={errors.description ? 'description-error' : undefined}
-            />
-            {errors.description && <p id="description-error" className="field-error">{errors.description}</p>}
-          </div>
+      <div className="field">
+        <label htmlFor="expense-amount">Amount ({currency})</label>
+        <input
+          id="expense-amount"
+          type="text"
+          inputMode="decimal"
+          placeholder="0.00"
+          value={amount}
+          onChange={(e) => setAmount(e.target.value)}
+          aria-invalid={errors.amount ? true : undefined}
+          aria-describedby={errors.amount ? 'amount-error' : undefined}
+        />
+        {errors.amount && <p id="amount-error" className="field-error">{errors.amount}</p>}
+      </div>
 
-          <div className="field">
-            <label htmlFor="expense-amount">Amount ({currency})</label>
-            <input
-              id="expense-amount"
-              type="text"
-              inputMode="decimal"
-              placeholder="0.00"
-              value={amount}
-              onChange={(e) => setAmount(e.target.value)}
-              aria-invalid={errors.amount ? true : undefined}
-              aria-describedby={errors.amount ? 'amount-error' : undefined}
-            />
-            {errors.amount && <p id="amount-error" className="field-error">{errors.amount}</p>}
-          </div>
+      <div className="field">
+        <label htmlFor="expense-date">Date</label>
+        <input id="expense-date" type="date" value={date} onChange={(e) => setDate(e.target.value || todayISO())} />
+      </div>
 
-          <div className="field">
-            <label htmlFor="expense-date">Date</label>
-            <input id="expense-date" type="date" value={date} onChange={(e) => setDate(e.target.value || todayISO())} />
-          </div>
-
-          <fieldset
-            className="field field--wide split"
-            aria-describedby={errors.split ? 'split-error' : undefined}
+      <fieldset
+        className="field field--wide split"
+        aria-describedby={errors.split ? 'split-error' : undefined}
+      >
+        <legend>
+          Split equally between
+          <button
+            type="button"
+            className="link-btn"
+            onClick={() => setSplitAmong(allSelected ? [] : people.map((p) => p.id))}
           >
-            <legend>
-              Split equally between
-              <button
-                type="button"
-                className="link-btn"
-                onClick={() => setSplitAmong(allSelected ? [] : people.map((p) => p.id))}
-              >
-                {allSelected ? 'Clear' : 'Everyone'}
-              </button>
-            </legend>
-            <div className="split__options">
-              {people.map((p) => {
-                const checked = splitAmong.includes(p.id);
-                return (
-                  <label key={p.id} className={`toggle${checked ? ' toggle--on' : ''}`}>
-                    <input type="checkbox" checked={checked} onChange={() => toggle(p.id)} />
-                    <Avatar person={p} size="sm" />
-                    <span>{p.name}</span>
-                  </label>
-                );
-              })}
-            </div>
-            {errors.split && <p id="split-error" className="field-error">{errors.split}</p>}
-          </fieldset>
+            {allSelected ? 'Clear' : 'Everyone'}
+          </button>
+        </legend>
+        <div className="split__options">
+          {people.map((p) => {
+            const checked = splitAmong.includes(p.id);
+            return (
+              <label key={p.id} className={`toggle${checked ? ' toggle--on' : ''}`}>
+                <input type="checkbox" checked={checked} onChange={() => toggle(p.id)} />
+                <Avatar person={p} size="sm" />
+                <span>{p.name}</span>
+              </label>
+            );
+          })}
+        </div>
+        {errors.split && <p id="split-error" className="field-error">{errors.split}</p>}
+      </fieldset>
 
-          <div className="expense-form__footer field--wide">
-            <p className="share" aria-live="polite">
-              {share !== null ? (
-                <>
-                  <strong>{formatMoney(share, currency)}</strong> each
-                  {splitAmong.length > 1 && cents! % splitAmong.length !== 0 ? ' (roughly)' : ''}
-                </>
-              ) : (
-                'Enter an amount to see each share'
-              )}
-            </p>
-            <button type="submit" className="btn btn--primary btn--lg">Add expense</button>
-          </div>
-        </form>
-      )}
-    </section>
+      <div className="expense-form__footer field--wide">
+        <p className="share" aria-live="polite">
+          {share !== null ? (
+            <>
+              <strong>{formatMoney(share, currency)}</strong> each
+              {splitAmong.length > 1 && cents! % splitAmong.length !== 0 ? ' (roughly)' : ''}
+            </>
+          ) : (
+            'Enter an amount to see each share'
+          )}
+        </p>
+        <button type="submit" className="btn btn--primary btn--lg">Add expense</button>
+      </div>
+    </form>
   );
 }
