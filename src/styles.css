@@ -13,11 +13,6 @@
   --line: #e4e2dc;
   --line-strong: #cfccc4;
 
-  --accent: #3d5afe;
-  --accent-hover: #2c47e6;
-  --accent-text: #ffffff;
-  --accent-soft: rgba(61, 90, 254, 0.08);
-  --accent-ring: rgba(61, 90, 254, 0.28);
 
   --shadow: 0 1px 2px rgba(22, 22, 26, 0.04), 0 8px 24px -12px rgba(22, 22, 26, 0.12);
   --toast-bg: #16161a;
@@ -26,7 +21,7 @@
   color-scheme: light;
 }
 
-[data-theme='dark'] {
+html[data-theme='dark'] {
   --bg: #0e0e10;
   --surface: #161619;
   --surface-2: #1d1d21;
@@ -36,11 +31,7 @@
   --line: #26262b;
   --line-strong: #36363c;
 
-  --accent: #8c9eff;
-  --accent-hover: #a8b6ff;
-  --accent-text: #0e0e10;
-  --accent-soft: rgba(140, 158, 255, 0.1);
-  --accent-ring: rgba(140, 158, 255, 0.35);
+  --accent-soft: rgba(17, 128, 156, 0.2);
 
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
   --toast-bg: #ededea;
@@ -50,6 +41,15 @@
 }
 
 :root {
+  /* The one accent, identical in both themes. It clears 3:1 on every
+     background (fine for buttons, bars and large numbers) and 4.5:1 for
+     white text on top of it; small text stays in neutral colours. */
+  --accent: #11809c;
+  --accent-hover: #0c6a82;
+  --accent-text: #ffffff;
+  --accent-soft: rgba(17, 128, 156, 0.09);
+  --accent-ring: rgba(17, 128, 156, 0.38);
+
   --font-display: 'Manrope', 'Inter', system-ui, sans-serif;
   --font-logo: 'DM Serif Display', 'Iowan Old Style', Georgia, serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -202,7 +202,7 @@ button {
 
 .btn--outline:hover {
   border-color: var(--accent);
-  color: var(--accent);
+  background: var(--accent-soft);
 }
 
 .btn--ghost {
@@ -266,8 +266,8 @@ button {
 }
 
 .link-btn:hover {
-  color: var(--accent);
-  text-decoration-color: currentColor;
+  color: var(--text);
+  text-decoration-color: var(--accent);
 }
 
 /* ==========================================================================
@@ -916,7 +916,8 @@ input[aria-invalid='true'] {
 }
 
 .balance--owed .balance__value {
-  color: var(--accent);
+  color: var(--text);
+  font-weight: 500;
 }
 
 .balance--even .balance__value {
@@ -984,8 +985,8 @@ input[aria-invalid='true'] {
 
 .expense--payment .avatar {
   border-color: var(--accent);
-  color: var(--accent);
-  background: var(--accent-soft);
+  color: var(--accent-text);
+  background: var(--accent);
 }
 
 .expense--payment .expense__amount {
@@ -998,7 +999,8 @@ input[aria-invalid='true'] {
   padding: 0 0.4rem;
   border: 1px solid var(--accent);
   border-radius: 4px;
-  color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--text);
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   line-height: 1.45;
