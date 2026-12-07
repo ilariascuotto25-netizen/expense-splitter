@@ -41,7 +41,7 @@ export function PeoplePanel({ people, onAdd, onRemove }: Props) {
           aria-invalid={error ? true : undefined}
           aria-describedby={error ? 'person-error' : undefined}
         />
-        <button type="submit" className="btn btn--secondary">Add</button>
+        <button type="submit" className="btn btn--primary">Add</button>
       </form>
       {error && <p id="person-error" className="field-error" role="alert">{error}</p>}
 

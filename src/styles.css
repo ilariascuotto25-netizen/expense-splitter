@@ -14,6 +14,11 @@
   --line-strong: #cfccc4;
 
 
+  /* Secondary: a soft clay tint for avatars, deliberately low contrast. */
+  --secondary-bg: #f1e6de;
+  --secondary-line: #e5d3c7;
+  --secondary-text: #8a5a44;
+
   --shadow: 0 1px 2px rgba(22, 22, 26, 0.04), 0 8px 24px -12px rgba(22, 22, 26, 0.12);
   --toast-bg: #16161a;
   --toast-text: #f6f5f2;
@@ -32,6 +37,10 @@ html[data-theme='dark'] {
   --line-strong: #36363c;
 
   --accent-soft: rgba(17, 128, 156, 0.2);
+
+  --secondary-bg: #2c221e;
+  --secondary-line: #3d2f29;
+  --secondary-text: #d9ae98;
 
   --shadow: 0 1px 2px rgba(0, 0, 0, 0.4), 0 12px 32px -16px rgba(0, 0, 0, 0.6);
   --toast-bg: #ededea;
@@ -699,10 +708,10 @@ input[aria-invalid='true'] {
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
-  border: 1px solid var(--line-strong);
+  border: 1px solid var(--secondary-line);
   border-radius: 50%;
-  background: var(--surface-2);
-  color: var(--text);
+  background: var(--secondary-bg);
+  color: var(--secondary-text);
   font-size: 0.6875rem;
   font-weight: 600;
   letter-spacing: 0.02em;
