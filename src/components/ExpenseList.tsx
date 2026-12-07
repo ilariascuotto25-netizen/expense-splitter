@@ -50,7 +50,7 @@ export function ExpenseList({ expenses, people, currency, onRemove }: Props) {
                 <p className="expense__amount">{formatMoney(e.amount, currency)}</p>
                 <button
                   type="button"
-                  className="icon-btn"
+                  className="icon-btn icon-btn--danger"
                   onClick={() => onRemove(e)}
                   aria-label={`Delete ${e.description}`}
                 >

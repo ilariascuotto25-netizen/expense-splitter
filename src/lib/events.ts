@@ -2,12 +2,12 @@ import { createPerson, newId } from './people';
 import { computeBalances, computeSettlements } from './settle';
 import type { Currency, EventType, Settlement, SplitEvent } from './types';
 
-export const EVENT_TYPES: { value: EventType; label: string }[] = [
-  { value: 'trip', label: 'Trip' },
-  { value: 'household', label: 'Household' },
-  { value: 'night-out', label: 'Night out' },
-  { value: 'dinner', label: 'Dinner' },
-  { value: 'other', label: 'Other' },
+export const EVENT_TYPES: { value: EventType; label: string; emoji: string }[] = [
+  { value: 'trip', label: 'Trip', emoji: '✈️' },
+  { value: 'household', label: 'Household', emoji: '🏠' },
+  { value: 'night-out', label: 'Night out', emoji: '🍸' },
+  { value: 'dinner', label: 'Dinner', emoji: '🍝' },
+  { value: 'other', label: 'Other', emoji: '✨' },
 ];
 
 export function eventTypeLabel(type: EventType): string {

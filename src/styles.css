@@ -14,6 +14,11 @@
   --line-strong: #cfccc4;
 
 
+  /* Danger (burgundy): only for delete actions. */
+  --danger: #b23a55;
+  --danger-text: #b23a55;
+  --danger-soft: rgba(178, 58, 85, 0.08);
+
   /* Secondary: a soft clay tint for avatars, deliberately low contrast. */
   --secondary-bg: #f1e6de;
   --secondary-line: #e5d3c7;
@@ -36,7 +41,10 @@ html[data-theme='dark'] {
   --line: #26262b;
   --line-strong: #36363c;
 
-  --accent-soft: rgba(17, 128, 156, 0.2);
+  --accent-soft: rgba(47, 125, 91, 0.22);
+
+  --danger-text: #e8899d;
+  --danger-soft: rgba(178, 58, 85, 0.18);
 
   --secondary-bg: #2c221e;
   --secondary-line: #3d2f29;
@@ -50,14 +58,16 @@ html[data-theme='dark'] {
 }
 
 :root {
-  /* The one accent, identical in both themes. It clears 3:1 on every
+  /* The one accent (emerald), identical in both themes. It clears 3:1 on every
      background (fine for buttons, bars and large numbers) and 4.5:1 for
      white text on top of it; small text stays in neutral colours. */
-  --accent: #11809c;
-  --accent-hover: #0c6a82;
+  --accent: #2f7d5b;
+  --accent-hover: #24654a;
   --accent-text: #ffffff;
-  --accent-soft: rgba(17, 128, 156, 0.09);
-  --accent-ring: rgba(17, 128, 156, 0.38);
+  --accent-soft: rgba(47, 125, 91, 0.09);
+  --accent-ring: rgba(47, 125, 91, 0.35);
+  /* Accent borders read as 2px: a 1px inset ring on top of the 1px border, so nothing shifts. */
+  --accent-border: inset 0 0 0 1px var(--accent);
 
   --font-display: 'Manrope', 'Inter', system-ui, sans-serif;
   --font-logo: 'DM Serif Display', 'Iowan Old Style', Georgia, serif;
@@ -185,13 +195,14 @@ button {
   transform: translateY(1px);
 }
 
+/* Main actions are black (inverted to off-white in dark mode, where black would vanish). */
 .btn--primary {
-  background: var(--accent);
-  color: var(--accent-text);
+  background: var(--text);
+  color: var(--bg);
 }
 
 .btn--primary:hover {
-  background: var(--accent-hover);
+  background: color-mix(in srgb, var(--text) 82%, var(--bg));
 }
 
 .btn--secondary {
@@ -211,6 +222,7 @@ button {
 
 .btn--outline:hover {
   border-color: var(--accent);
+  box-shadow: var(--accent-border);
   background: var(--accent-soft);
 }
 
@@ -256,6 +268,23 @@ button {
   border-color: var(--line);
   background: var(--surface-2);
   color: var(--text);
+}
+
+.icon-btn--danger:hover {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+.btn--danger {
+  border-color: var(--danger);
+  background: transparent;
+  color: var(--danger-text);
+}
+
+.btn--danger:hover {
+  background: var(--danger);
+  color: #ffffff;
 }
 
 .link-btn {
@@ -546,7 +575,7 @@ select:focus-visible {
   outline: none;
   border-color: var(--accent);
   background-color: var(--surface);
-  box-shadow: 0 0 0 3px var(--accent-ring);
+  box-shadow: var(--accent-border), 0 0 0 3px var(--accent-ring);
 }
 
 input[aria-invalid='true'] {
@@ -656,6 +685,7 @@ input[aria-invalid='true'] {
 
 .toggle--on {
   border-color: var(--accent);
+  box-shadow: var(--accent-border);
   background: var(--accent-soft);
   color: var(--text);
   font-weight: 500;
@@ -666,7 +696,7 @@ input[aria-invalid='true'] {
 }
 
 .toggle--on .avatar {
-  border-color: var(--accent);
+  border: 2px solid var(--accent);
   background: var(--accent);
   color: var(--accent-text);
 }
@@ -778,8 +808,8 @@ input[aria-invalid='true'] {
 }
 
 .chip__remove:hover {
-  background: var(--surface-2);
-  color: var(--text);
+  background: var(--danger-soft);
+  color: var(--danger-text);
 }
 
 /* ==========================================================================
@@ -994,7 +1024,7 @@ input[aria-invalid='true'] {
 }
 
 .expense--payment .avatar {
-  border-color: var(--accent);
+  border: 2px solid var(--accent);
   color: var(--accent-text);
   background: var(--accent);
 }
@@ -1007,7 +1037,7 @@ input[aria-invalid='true'] {
   display: inline-block;
   margin-right: 0.35rem;
   padding: 0 0.4rem;
-  border: 1px solid var(--accent);
+  border: 1.5px solid var(--accent);
   border-radius: 4px;
   background: var(--accent-soft);
   color: var(--text);
@@ -1260,6 +1290,7 @@ a.btn {
 
 .event-card:hover {
   border-color: var(--accent);
+  box-shadow: var(--accent-border), var(--shadow);
   transform: translateY(-2px);
 }
 
@@ -1387,7 +1418,7 @@ a.btn {
 
 .type-options {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  grid-template-columns: repeat(auto-fill, 5.75rem);
   gap: 0.6rem;
 }
 
@@ -1395,19 +1426,39 @@ a.btn {
   position: relative;
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
-  gap: 0.6rem;
-  padding: 0.9rem 1rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  aspect-ratio: 1;
+  padding: 0.5rem;
   border: 1px solid var(--line);
   border-radius: var(--radius-sm);
   background: var(--surface);
   color: var(--muted);
-  font-size: 0.875rem;
+  font-size: 0.75rem;
+  line-height: 1.2;
+  text-align: center;
   cursor: pointer;
   transition:
     border-color var(--speed) var(--ease),
     background-color var(--speed) var(--ease),
-    color var(--speed) var(--ease);
+    color var(--speed) var(--ease),
+    transform var(--speed) var(--ease);
+}
+
+.type-option__emoji {
+  font-size: 1.6rem;
+  line-height: 1;
+  filter: grayscale(0.35);
+  transition:
+    filter var(--speed) var(--ease),
+    transform var(--speed) var(--ease);
+}
+
+.type-option:hover .type-option__emoji,
+.type-option--on .type-option__emoji {
+  filter: none;
+  transform: scale(1.08);
 }
 
 .type-option input {
@@ -1424,13 +1475,10 @@ a.btn {
 .type-option--on,
 .type-option--on:hover {
   border-color: var(--accent);
+  box-shadow: var(--accent-border);
   background: var(--accent-soft);
   color: var(--text);
   font-weight: 500;
-}
-
-.type-option--on .event-icon {
-  color: var(--accent);
 }
 
 .type-option:has(input:focus-visible) {

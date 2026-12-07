@@ -2,7 +2,6 @@ import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { EVENT_TYPES } from '../lib/events';
 import { routes } from '../lib/router';
 import type { Currency, EventType } from '../lib/types';
-import { EventIcon } from './EventIcon';
 
 const CURRENCIES: Currency[] = ['EUR', 'USD', 'GBP'];
 
@@ -94,7 +93,9 @@ export function NewEventPage({ onCreate }: Props) {
                   checked={type === t.value}
                   onChange={() => setType(t.value)}
                 />
-                <EventIcon type={t.value} />
+                <span className="type-option__emoji" aria-hidden="true">
+                  {t.emoji}
+                </span>
                 <span>{t.label}</span>
               </label>
             ))}

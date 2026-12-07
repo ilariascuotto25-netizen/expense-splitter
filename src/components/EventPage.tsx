@@ -110,7 +110,7 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
               </option>
             ))}
           </select>
-          <button type="button" className="btn btn--ghost btn--sm" onClick={onDelete}>
+          <button type="button" className="btn btn--danger btn--sm" onClick={onDelete}>
             Delete group
           </button>
         </div>
