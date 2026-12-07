@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { EventPage } from './components/EventPage';
 import { HomePage } from './components/HomePage';
 import { NewEventPage } from './components/NewEventPage';
+import { SettlePage } from './components/SettlePage';
 import { createEvent } from './lib/events';
 import { navigate, routes, useRoute } from './lib/router';
 import { sampleEvent } from './lib/sample';
@@ -128,6 +129,7 @@ export default function App() {
         {route.name === 'home' && (
           <HomePage events={state.events} onTryExample={() => addEvent(sampleEvent(), 'Added an example trip')} />
         )}
+        {route.name === 'settle' && <SettlePage events={state.events} />}
         {route.name === 'new' && (
           <NewEventPage onCreate={(input) => addEvent(createEvent(input), `Created “${input.name.trim()}”`)} />
         )}

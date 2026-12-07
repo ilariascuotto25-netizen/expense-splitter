@@ -1,7 +1,6 @@
 import { eventTypeLabel, settlementsFor } from '../lib/events';
-import { formatMoney } from '../lib/format';
 import { routes } from '../lib/router';
-import type { Settlement, SplitEvent } from '../lib/types';
+import type { SplitEvent } from '../lib/types';
 import { Avatar } from './Avatar';
 import { EventIcon } from './EventIcon';
 
@@ -29,8 +28,19 @@ export function HomePage({ events, onTryExample }: Props) {
         {events.length > 0 && (
           <dl className="stats">
             <div className="stat stat--accent">
-              <dt>Payments to settle</dt>
-              <dd>{pending}</dd>
+              <dt id="pending-label">Payments to settle</dt>
+              <dd>
+                {pending > 0 ? (
+                  <a className="stat__link" href={routes.settle} aria-describedby="pending-label">
+                    {pending}
+                    <span className="stat__hint">
+                      View <span aria-hidden="true">→</span>
+                    </span>
+                  </a>
+                ) : (
+                  pending
+                )}
+              </dd>
             </div>
             <div className="stat">
               <dt>Open events</dt>
@@ -60,26 +70,7 @@ export function HomePage({ events, onTryExample }: Props) {
           </div>
         </section>
       ) : (
-        <div className="home-layout">
-          <section className="card recap" aria-labelledby="recap-heading">
-            <header className="card__header">
-              <h2 id="recap-heading">To settle</h2>
-              <span className="pill">{pending === 0 ? 'all clear' : `${pending} payment${pending === 1 ? '' : 's'}`}</span>
-            </header>
-            {open.length === 0 ? (
-              <div className="all-square">
-                <p className="all-square__big">Everyone is square</p>
-                <p>No payments left in any event.</p>
-              </div>
-            ) : (
-              <div className="recap__groups">
-                {open.map(({ event, settlements }) => (
-                  <RecapGroup key={event.id} event={event} settlements={settlements} />
-                ))}
-              </div>
-            )}
-          </section>
-
+        <div>
           <section className="events" aria-labelledby="events-heading">
             <header className="section-header">
               <h2 id="events-heading">Your events</h2>
@@ -101,32 +92,6 @@ export function HomePage({ events, onTryExample }: Props) {
         </div>
       )}
     </>
-  );
-}
-
-function RecapGroup({ event, settlements }: { event: SplitEvent; settlements: Settlement[] }) {
-  const byId = new Map(event.people.map((p) => [p.id, p]));
-  return (
-    <div className="recap__group">
-      <a className="recap__event" href={routes.event(event.id)}>
-        <EventIcon type={event.type} size={16} />
-        <span>{event.name}</span>
-        <span className="recap__chevron" aria-hidden="true">→</span>
-      </a>
-      <ul className="recap__list">
-        {settlements.map((s) => (
-          <li key={`${s.from}-${s.to}`} className="recap__item">
-            <span className="recap__who">
-              {byId.get(s.from)?.name}
-              <span className="settlement__arrow" aria-hidden="true">→</span>
-              <span className="visually-hidden"> pays </span>
-              {byId.get(s.to)?.name}
-            </span>
-            <span className="recap__amount num">{formatMoney(s.amount, event.currency)}</span>
-          </li>
-        ))}
-      </ul>
-    </div>
   );
 }
 

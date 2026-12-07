@@ -1119,18 +1119,6 @@ h1[tabindex='-1']:focus {
 /* ==========================================================================
    Home
    ========================================================================== */
-.home-layout {
-  display: grid;
-  gap: 1.5rem;
-  align-items: start;
-}
-
-@media (min-width: 960px) {
-  .home-layout {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
-  }
-}
-
 .empty {
   max-width: 640px;
   padding: clamp(1.75rem, 5vw, 2.75rem);
@@ -1156,35 +1144,69 @@ a.btn {
   text-decoration: none;
 }
 
-.recap__groups {
+.settle-groups {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr));
   gap: 1.25rem;
+  align-items: start;
 }
 
-.recap__event {
+.recap__title {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 0.35rem;
-  color: var(--text);
-  font-weight: 500;
-  text-decoration: none;
+  gap: 0.6rem;
 }
 
-.recap__event .event-icon {
+.recap__title .event-icon {
   color: var(--muted);
 }
 
-.recap__chevron {
-  margin-left: auto;
-  color: var(--faint);
+.recap__open {
+  flex-shrink: 0;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  text-decoration: underline;
+  text-decoration-color: var(--line-strong);
+  text-underline-offset: 3px;
   transition:
-    transform var(--speed) var(--ease),
-    color var(--speed) var(--ease);
+    color var(--speed) var(--ease),
+    text-decoration-color var(--speed) var(--ease);
 }
 
-.recap__event:hover .recap__chevron {
-  color: var(--accent);
+.recap__open:hover {
+  color: var(--text);
+  text-decoration-color: var(--accent);
+}
+
+.stat__link {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 0.6rem;
+  color: inherit;
+  text-decoration: none;
+  border-radius: 6px;
+}
+
+.stat__hint {
+  font-family: var(--font-body);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0;
+  color: var(--text);
+  border-bottom: 1px solid var(--line-strong);
+  transition: border-color var(--speed) var(--ease);
+}
+
+.stat__hint span {
+  display: inline-block;
+  transition: transform var(--speed) var(--ease);
+}
+
+.stat__link:hover .stat__hint {
+  border-color: var(--accent);
+}
+
+.stat__link:hover .stat__hint span {
   transform: translateX(3px);
 }
 
