@@ -64,8 +64,8 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
       id: newId(),
       description: `${from} paid ${to}`,
       amount: s.amount,
-      paidBy: s.from,
-      splitAmong: [s.to],
+      paidBy: s.to,
+      splitAmong: [s.from],
       date: todayISO(),
       kind: 'payment',
     };
