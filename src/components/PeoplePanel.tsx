@@ -8,9 +8,12 @@ interface Props {
   /** Returns an error message, or null when the person was added. */
   onAdd: (name: string) => string | null;
   onRemove: (person: Person) => void;
+  /** Number of payments still needed to settle the group. */
+  pendingPayments: number;
+  onSettleUp: () => void;
 }
 
-export function PeoplePanel({ people, onAdd, onRemove }: Props) {
+export function PeoplePanel({ people, onAdd, onRemove, pendingPayments, onSettleUp }: Props) {
   const [adding, setAdding] = useState(false);
 
   return (
@@ -51,6 +54,18 @@ export function PeoplePanel({ people, onAdd, onRemove }: Props) {
         </li>
       </ul>
       {people.length < 2 && <p className="card__hint card__hint--start">Add at least two people to start splitting.</p>}
+
+      <div className="card__footer">
+        <button type="button" className="btn btn--primary btn--lg btn--block" onClick={onSettleUp}>
+          Settle up
+          {pendingPayments > 0 && (
+            <span className="btn__badge">
+              {pendingPayments}
+              <span className="visually-hidden"> payment{pendingPayments === 1 ? '' : 's'} to settle</span>
+            </span>
+          )}
+        </button>
+      </div>
 
       <Dialog open={adding} onClose={() => setAdding(false)} title="Add to the crew" size="sm">
         <AddPersonForm

@@ -85,15 +85,6 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
               </h1>
             </div>
           </div>
-          <button type="button" className="btn btn--primary btn--lg" onClick={() => setSettling(true)}>
-            Settle up
-            {settlements.length > 0 && (
-              <span className="btn__badge">
-                {settlements.length}
-                <span className="visually-hidden"> payment{settlements.length === 1 ? '' : 's'} to settle</span>
-              </span>
-            )}
-          </button>
         </div>
         <div className="group-header__bar">
           <p className="page-header__meta">
@@ -126,7 +117,13 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
       </header>
 
       <div className="group-sections">
-        <PeoplePanel people={people} onAdd={addPerson} onRemove={removePerson} />
+        <PeoplePanel
+          people={people}
+          onAdd={addPerson}
+          onRemove={removePerson}
+          pendingPayments={settlements.length}
+          onSettleUp={() => setSettling(true)}
+        />
         <ExpenseList
           expenses={expenses}
           people={peopleById}

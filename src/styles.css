@@ -1678,11 +1678,6 @@ a.btn {
   gap: 1.25rem;
 }
 
-@media (max-width: 560px) {
-  .group-header__top .btn {
-    width: 100%;
-  }
-}
 
 .empty--home {
   max-width: 680px;
@@ -1815,6 +1810,10 @@ a.btn {
     border-radius: 14px;
     font-size: 1.6rem;
   }
+}
+
+.card--people .card__header {
+  align-items: center;
 }
 
 /* ==========================================================================
