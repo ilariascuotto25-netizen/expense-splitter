@@ -69,29 +69,23 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
   }
 
   return (
-    <>
+    <div className="group-page">
       <a className="back-link" href={routes.home}>
         <span aria-hidden="true">←</span> All groups
       </a>
 
-      <header className="page-header page-header--event">
-        <div>
-          <p className="hero__eyebrow event-eyebrow">
-            <EventIcon type={event.type} size={14} />
-            {eventTypeLabel(event.type)}
-          </p>
-          <h1 id="page-title" tabIndex={-1}>
-            {event.name}
-          </h1>
-          <p className="page-header__meta">
-            {people.length} {people.length === 1 ? 'person' : 'people'} ·{' '}
-            {settlements.length === 0
-              ? 'all settled'
-              : `${settlements.length} payment${settlements.length === 1 ? '' : 's'} to settle`}
-          </p>
-        </div>
-        <div className="page-header__actions">
-          <button type="button" className="btn btn--primary" onClick={() => setSettling(true)}>
+      <header className="page-header group-header">
+        <div className="group-header__top">
+          <div className="group-header__title">
+            <p className="hero__eyebrow event-eyebrow">
+              <EventIcon type={event.type} size={14} />
+              {eventTypeLabel(event.type)}
+            </p>
+            <h1 id="page-title" tabIndex={-1}>
+              {event.name}
+            </h1>
+          </div>
+          <button type="button" className="btn btn--primary btn--lg" onClick={() => setSettling(true)}>
             Settle up
             {settlements.length > 0 && (
               <span className="btn__badge">
@@ -100,41 +94,47 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
               </span>
             )}
           </button>
-          <label htmlFor="event-currency" className="visually-hidden">
-            Currency
-          </label>
-          <select
-            id="event-currency"
-            className="select-compact"
-            value={currency}
-            onChange={(e) => onUpdate((ev) => ({ ...ev, currency: e.target.value as Currency }))}
-          >
-            {CURRENCIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-          <button type="button" className="btn btn--danger btn--sm" onClick={onDelete}>
-            Delete group
-          </button>
+        </div>
+        <div className="group-header__bar">
+          <p className="page-header__meta">
+            {people.length} {people.length === 1 ? 'person' : 'people'} ·{' '}
+            {settlements.length === 0
+              ? 'all settled'
+              : `${settlements.length} payment${settlements.length === 1 ? '' : 's'} to settle`}
+          </p>
+          <div className="group-header__tools">
+            <label htmlFor="event-currency" className="visually-hidden">
+              Currency
+            </label>
+            <select
+              id="event-currency"
+              className="select-compact"
+              value={currency}
+              onChange={(e) => onUpdate((ev) => ({ ...ev, currency: e.target.value as Currency }))}
+            >
+              {CURRENCIES.map((c) => (
+                <option key={c} value={c}>
+                  {c}
+                </option>
+              ))}
+            </select>
+            <button type="button" className="btn btn--danger btn--sm" onClick={onDelete}>
+              Delete group
+            </button>
+          </div>
         </div>
       </header>
 
-      <div className="layout">
-        <div className="layout__main">
-          <PeoplePanel people={people} onAdd={addPerson} onRemove={removePerson} />
-        </div>
-        <div className="layout__side">
-          <ExpenseList
-            expenses={expenses}
-            people={peopleById}
-            currency={currency}
-            onRemove={removeExpense}
-            onAdd={() => setAddingExpense(true)}
-            canAdd={people.length >= 2}
-          />
-        </div>
+      <div className="group-sections">
+        <PeoplePanel people={people} onAdd={addPerson} onRemove={removePerson} />
+        <ExpenseList
+          expenses={expenses}
+          people={peopleById}
+          currency={currency}
+          onRemove={removeExpense}
+          onAdd={() => setAddingExpense(true)}
+          canAdd={people.length >= 2}
+        />
       </div>
 
       <Dialog
@@ -166,6 +166,6 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
       >
         <ExpenseForm people={people} currency={currency} onAdd={addExpense} />
       </Dialog>
-    </>
+    </div>
   );
 }

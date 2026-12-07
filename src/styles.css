@@ -400,31 +400,6 @@ button {
   padding: clamp(2rem, 6vw, 4.5rem) clamp(1rem, 4vw, 2rem) 6rem;
 }
 
-.layout {
-  display: grid;
-  gap: 1.25rem;
-  align-items: start;
-}
-
-.layout__main,
-.layout__side {
-  display: grid;
-  gap: 1.25rem;
-  min-width: 0;
-}
-
-@media (min-width: 960px) {
-  .layout {
-    grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
-    gap: 1.5rem;
-  }
-
-  .layout__main,
-  .layout__side {
-    gap: 1.5rem;
-  }
-}
-
 /* ==========================================================================
    Hero
    ========================================================================== */
@@ -1095,24 +1070,10 @@ a.brand {
   letter-spacing: -0.04em;
 }
 
-.page-header--event {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 1.25rem;
-}
-
 .page-header__meta {
   margin-top: 0.6rem;
   color: var(--muted);
   font-size: 0.9375rem;
-}
-
-.page-header__actions {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
 }
 
 .event-eyebrow {
@@ -1681,6 +1642,58 @@ a.btn {
   font-variant-numeric: tabular-nums;
 }
 
+/* Group page: one column, in reading order. */
+.group-page {
+  max-width: 760px;
+  margin: 0 auto;
+}
+
+.group-header__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 1.5rem;
+}
+
+.group-header__title {
+  min-width: 0;
+}
+
+.group-header__title h1 {
+  overflow-wrap: anywhere;
+}
+
+.group-header__bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  margin-top: 1rem;
+}
+
+.group-header__bar .page-header__meta {
+  margin-top: 0;
+}
+
+.group-header__tools {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.group-sections {
+  display: grid;
+  gap: 1.25rem;
+}
+
+@media (max-width: 560px) {
+  .group-header__top .btn {
+    width: 100%;
+  }
+}
+
 /* ==========================================================================
    Toast
    ========================================================================== */
@@ -1818,13 +1831,5 @@ a.btn {
 
   .new-event__footer .btn {
     flex: 1;
-  }
-
-  .page-header__actions {
-    width: 100%;
-  }
-
-  .page-header__actions .btn {
-    margin-left: auto;
   }
 }
