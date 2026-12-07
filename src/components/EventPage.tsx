@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { balancesFor, eventTypeLabel, paymentFor } from '../lib/events';
-import { formatMoney } from '../lib/format';
+import { CURRENCIES, formatMoney } from '../lib/format';
 import { createPerson, expensesInvolving, newId } from '../lib/people';
 import { routes } from '../lib/router';
 import { computeSettlements } from '../lib/settle';
@@ -11,8 +11,6 @@ import { ExpenseForm } from './ExpenseForm';
 import { ExpenseList } from './ExpenseList';
 import { PeoplePanel } from './PeoplePanel';
 import { SettleUp } from './SettleUp';
-
-const CURRENCIES: Currency[] = ['EUR', 'USD', 'GBP'];
 
 type Update = (fn: (event: SplitEvent) => SplitEvent, message?: string, undoable?: boolean) => void;
 
@@ -104,8 +102,8 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
               onChange={(e) => onUpdate((ev) => ({ ...ev, currency: e.target.value as Currency }))}
             >
               {CURRENCIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
+                <option key={c.code} value={c.code}>
+                  {c.symbol} {c.code}
                 </option>
               ))}
             </select>

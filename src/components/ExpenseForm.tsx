@@ -1,5 +1,5 @@
 import { useEffect, useState, type FormEvent } from 'react';
-import { formatMoney, parseAmount, todayISO } from '../lib/format';
+import { currencySymbol, formatMoney, parseAmount, todayISO } from '../lib/format';
 import { splitEvenly } from '../lib/settle';
 import type { Currency, Expense, Person } from '../lib/types';
 import { Avatar } from './Avatar';
@@ -96,16 +96,21 @@ export function ExpenseForm({ people, currency, onAdd }: Props) {
 
       <div className="field">
         <label htmlFor="expense-amount">Amount ({currency})</label>
-        <input
-          id="expense-amount"
-          type="text"
-          inputMode="decimal"
-          placeholder="0.00"
-          value={amount}
-          onChange={(e) => setAmount(e.target.value)}
-          aria-invalid={errors.amount ? true : undefined}
-          aria-describedby={errors.amount ? 'amount-error' : undefined}
-        />
+        <div className="input-affix">
+          <span className="input-affix__symbol" aria-hidden="true">
+            {currencySymbol(currency)}
+          </span>
+          <input
+            id="expense-amount"
+            type="text"
+            inputMode="decimal"
+            placeholder="0.00"
+            value={amount}
+            onChange={(e) => setAmount(e.target.value)}
+            aria-invalid={errors.amount ? true : undefined}
+            aria-describedby={errors.amount ? 'amount-error' : undefined}
+          />
+        </div>
         {errors.amount && <p id="amount-error" className="field-error">{errors.amount}</p>}
       </div>
 

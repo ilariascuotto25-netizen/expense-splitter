@@ -1816,6 +1816,25 @@ a.btn {
   align-items: center;
 }
 
+/* Currency symbol inside the amount field. */
+.input-affix {
+  position: relative;
+}
+
+.input-affix__symbol {
+  position: absolute;
+  top: 50%;
+  left: 0.85rem;
+  transform: translateY(-50%);
+  color: var(--muted);
+  font-size: 0.9375rem;
+  pointer-events: none;
+}
+
+.input-affix input {
+  padding-left: 2rem;
+}
+
 /* ==========================================================================
    Toast
    ========================================================================== */

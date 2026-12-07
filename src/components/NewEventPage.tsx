@@ -1,9 +1,8 @@
 import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { EVENT_TYPES } from '../lib/events';
+import { CURRENCIES } from '../lib/format';
 import { routes } from '../lib/router';
 import type { Currency, EventType } from '../lib/types';
-
-const CURRENCIES: Currency[] = ['EUR', 'USD', 'GBP'];
 
 const PLACEHOLDERS: Record<EventType, string> = {
   trip: 'Lisbon in May',
@@ -130,8 +129,8 @@ export function NewEventPage({ onCreate }: Props) {
             <label htmlFor="event-currency">Currency</label>
             <select id="event-currency" value={currency} onChange={(e) => setCurrency(e.target.value as Currency)}>
               {CURRENCIES.map((c) => (
-                <option key={c} value={c}>
-                  {c}
+                <option key={c.code} value={c.code}>
+                  {c.symbol} {c.code}
                 </option>
               ))}
             </select>

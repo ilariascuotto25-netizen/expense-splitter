@@ -29,3 +29,13 @@ export function todayISO(): string {
   const pad = (n: number) => String(n).padStart(2, '0');
   return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
 }
+
+export const CURRENCIES: { code: Currency; symbol: string; name: string }[] = [
+  { code: 'EUR', symbol: '€', name: 'Euro' },
+  { code: 'USD', symbol: '$', name: 'US dollar' },
+  { code: 'GBP', symbol: '£', name: 'British pound' },
+];
+
+export function currencySymbol(code: Currency): string {
+  return CURRENCIES.find((c) => c.code === code)?.symbol ?? code;
+}
