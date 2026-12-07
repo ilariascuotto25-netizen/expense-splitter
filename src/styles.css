@@ -1621,6 +1621,52 @@ a.btn {
   transform: none;
 }
 
+.chips--crew {
+  margin-top: 0;
+}
+
+.chip--add {
+  padding-right: 0.9rem;
+  border-style: dashed;
+  border-color: var(--line-strong);
+  background: transparent;
+  color: var(--muted);
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  animation: none;
+  transition:
+    border-color var(--speed) var(--ease),
+    color var(--speed) var(--ease),
+    background-color var(--speed) var(--ease);
+}
+
+.chip--add:hover {
+  border-style: solid;
+  border-color: var(--text);
+  color: var(--text);
+}
+
+.chip--add__icon {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--surface-2);
+}
+
+.card__hint--start {
+  margin-top: 0.85rem;
+  text-align: left;
+}
+
+.dialog-form {
+  display: grid;
+  gap: 1.25rem;
+}
+
 /* ==========================================================================
    Toast
    ========================================================================== */
