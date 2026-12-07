@@ -1,6 +1,6 @@
 import { useMemo } from 'react';
-import { balancesFor, eventTypeLabel } from '../lib/events';
-import { formatMoney, todayISO } from '../lib/format';
+import { balancesFor, eventTypeLabel, paymentFor } from '../lib/events';
+import { formatMoney } from '../lib/format';
 import { createPerson, expensesInvolving, newId } from '../lib/people';
 import { routes } from '../lib/router';
 import { computeSettlements } from '../lib/settle';
@@ -60,15 +60,7 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
   function settle(s: Settlement) {
     const from = peopleById.get(s.from)?.name ?? 'Someone';
     const to = peopleById.get(s.to)?.name ?? 'someone';
-    const payment: Expense = {
-      id: newId(),
-      description: `${from} paid ${to}`,
-      amount: s.amount,
-      paidBy: s.to,
-      splitAmong: [s.from],
-      date: todayISO(),
-      kind: 'payment',
-    };
+    const payment = paymentFor(s, from, to);
     onUpdate((e) => ({ ...e, expenses: [...e.expenses, payment] }), `${from} paid ${to} ${formatMoney(s.amount, currency)}`, true);
   }
 

@@ -1,6 +1,7 @@
 import { createPerson, newId } from './people';
 import { computeBalances, computeSettlements } from './settle';
-import type { Currency, EventType, Settlement, SplitEvent } from './types';
+import { todayISO } from './format';
+import type { Currency, EventType, Expense, Settlement, SplitEvent } from './types';
 
 export const EVENT_TYPES: { value: EventType; label: string; emoji: string }[] = [
   { value: 'trip', label: 'Trip', emoji: '✈️' },
@@ -35,4 +36,20 @@ export function balancesFor(event: SplitEvent): Map<string, number> {
 
 export function settlementsFor(event: SplitEvent): Settlement[] {
   return computeSettlements(balancesFor(event));
+}
+
+/**
+ * The expense that records a settle-up payment. The debtor (`from`) pays the
+ * creditor (`to`), so `from` is the payer and `to` is the only one "sharing" it.
+ */
+export function paymentFor(s: Settlement, fromName: string, toName: string, date = todayISO()): Expense {
+  return {
+    id: newId(),
+    description: `${fromName} paid ${toName}`,
+    amount: s.amount,
+    paidBy: s.from,
+    splitAmong: [s.to],
+    date,
+    kind: 'payment',
+  };
 }
