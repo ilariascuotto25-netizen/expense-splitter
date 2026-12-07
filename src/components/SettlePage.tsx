@@ -18,10 +18,10 @@ export function SettlePage({ events }: Props) {
   return (
     <>
       <a className="back-link" href={routes.home}>
-        <span aria-hidden="true">←</span> All events
+        <span aria-hidden="true">←</span> All groups
       </a>
       <header className="page-header">
-        <p className="hero__eyebrow">Across all events</p>
+        <p className="hero__eyebrow">Across all groups</p>
         <h1 id="page-title" tabIndex={-1}>
           {pending === 0 ? 'Everyone is square' : `${pending} payment${pending === 1 ? '' : 's'} to settle`}
         </h1>
@@ -29,10 +29,10 @@ export function SettlePage({ events }: Props) {
 
       {open.length === 0 ? (
         <section className="card empty">
-          <p className="muted">No payments left in any event.</p>
+          <p className="muted">No payments left in any group.</p>
           <div className="empty__actions">
             <a className="btn btn--primary" href={routes.home}>
-              Back to all events
+              Back to all groups
             </a>
           </div>
         </section>
@@ -58,7 +58,7 @@ function SettleGroup({ event, settlements }: { event: SplitEvent; settlements: S
           {event.name}
         </h2>
         <a className="recap__open" href={routes.event(event.id)}>
-          Open event <span aria-hidden="true">→</span>
+          Open group <span aria-hidden="true">→</span>
           <span className="visually-hidden"> {event.name}</span>
         </a>
       </header>

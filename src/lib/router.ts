@@ -7,7 +7,8 @@ export function parseHash(hash: string): Route {
   const path = hash.replace(/^#/, '');
   if (path === '/new') return { name: 'new' };
   if (path === '/settle') return { name: 'settle' };
-  const match = path.match(/^\/event\/([^/]+)$/);
+  // '/event/' is the older address for groups; keep it working for saved links.
+  const match = path.match(/^\/(?:group|event)\/([^/]+)$/);
   if (match) return { name: 'event', id: decodeURIComponent(match[1]) };
   return { name: 'home' };
 }
@@ -16,7 +17,7 @@ export const routes = {
   home: '#/',
   new: '#/new',
   settle: '#/settle',
-  event: (id: string) => `#/event/${encodeURIComponent(id)}`,
+  event: (id: string) => `#/group/${encodeURIComponent(id)}`,
 };
 
 export function navigate(href: string) {

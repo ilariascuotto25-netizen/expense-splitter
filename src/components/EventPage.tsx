@@ -75,7 +75,7 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
   return (
     <>
       <a className="back-link" href={routes.home}>
-        <span aria-hidden="true">←</span> All events
+        <span aria-hidden="true">←</span> All groups
       </a>
 
       <header className="page-header page-header--event">
@@ -111,7 +111,7 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
             ))}
           </select>
           <button type="button" className="btn btn--ghost btn--sm" onClick={onDelete}>
-            Delete event
+            Delete group
           </button>
         </div>
       </header>

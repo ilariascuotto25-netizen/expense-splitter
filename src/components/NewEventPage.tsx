@@ -56,7 +56,7 @@ export function NewEventPage({ onCreate }: Props) {
         ? [...people, pendingName]
         : people;
     const next: Errors = {};
-    if (!name.trim()) next.name = 'Give the event a name';
+    if (!name.trim()) next.name = 'Give the group a name';
     if (all.length < 2) next.people = 'Add at least two people';
     setErrors(next);
     if (Object.keys(next).length > 0) {
@@ -70,10 +70,10 @@ export function NewEventPage({ onCreate }: Props) {
   return (
     <>
       <a className="back-link" href={routes.home}>
-        <span aria-hidden="true">←</span> All events
+        <span aria-hidden="true">←</span> All groups
       </a>
       <header className="page-header">
-        <p className="hero__eyebrow">New event</p>
+        <p className="hero__eyebrow">New group</p>
         <h1 id="page-title" tabIndex={-1}>
           What are you splitting?
         </h1>
@@ -172,7 +172,7 @@ export function NewEventPage({ onCreate }: Props) {
             </p>
           )}
           {people.length > 0 && (
-            <ul className="chips" aria-label="People in this event">
+            <ul className="chips" aria-label="People in this group">
               {people.map((p) => (
                 <li key={p} className="chip">
                   <span className="avatar avatar--sm" aria-hidden="true">
@@ -200,7 +200,7 @@ export function NewEventPage({ onCreate }: Props) {
             Cancel
           </a>
           <button type="submit" className="btn btn--primary btn--lg">
-            Create event
+            Create group
           </button>
         </div>
       </form>

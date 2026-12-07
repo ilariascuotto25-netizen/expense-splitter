@@ -42,27 +42,20 @@ export function HomePage({ events, onTryExample }: Props) {
                 )}
               </dd>
             </div>
-            <div className="stat">
-              <dt>Open events</dt>
-              <dd>
-                {open.length}
-                <span className="stat__of"> / {events.length}</span>
-              </dd>
-            </div>
           </dl>
         )}
       </section>
 
       {events.length === 0 ? (
         <section className="card empty" aria-labelledby="empty-heading">
-          <h2 id="empty-heading">Start with an event</h2>
+          <h2 id="empty-heading">Start a group</h2>
           <p className="muted">
-            An event is anything you share costs for: a trip, your flat, a night out. Add the people, log who paid
+            A group is anyone you share costs with: on a trip, in your flat, on a night out. Add the people, log who paid
             for what, and Splitzy works out who pays whom.
           </p>
           <div className="empty__actions">
             <a className="btn btn--primary btn--lg" href={routes.new}>
-              Create an event
+              Create a group
             </a>
             <button type="button" className="btn btn--outline btn--lg" onClick={onTryExample}>
               Try an example
@@ -73,12 +66,12 @@ export function HomePage({ events, onTryExample }: Props) {
         <div>
           <section className="events" aria-labelledby="events-heading">
             <header className="section-header">
-              <h2 id="events-heading">Your events</h2>
+              <h2 id="events-heading">Your groups</h2>
               <a className="btn btn--primary" href={routes.new}>
                 <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
                   <path d="M8 3v10M3 8h10" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
                 </svg>
-                New event
+                New group
               </a>
             </header>
             <ul className="event-grid">

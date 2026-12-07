@@ -79,7 +79,7 @@ export default function App() {
 
       <header className="topbar">
         <div className="topbar__inner">
-          <a className="brand" href={routes.home} aria-label="Splitzy, all events">
+          <a className="brand" href={routes.home} aria-label="Splitzy, all groups">
             <span className="brand__mark" aria-hidden="true">
               <svg viewBox="0 0 16 16" width="14" height="14">
                 <circle cx="8" cy="3" r="1.6" fill="currentColor" />
@@ -145,21 +145,17 @@ export default function App() {
           ) : (
             <section className="card empty">
               <h1 id="page-title" tabIndex={-1} className="empty__title">
-                Event not found
+                Group not found
               </h1>
               <p className="muted">It may have been deleted, or it was created in another browser.</p>
               <div className="empty__actions">
                 <a className="btn btn--primary" href={routes.home}>
-                  Back to all events
+                  Back to all groups
                 </a>
               </div>
             </section>
           ))}
       </main>
-
-      <footer className="footer">
-        <p>Your data stays in this browser. Nothing is uploaded.</p>
-      </footer>
 
       <div className="toast-region" role="status" aria-live="polite">
         {toast && (

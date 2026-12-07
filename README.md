@@ -4,10 +4,10 @@ Add the people in your group, log who paid for what, and see the smallest set of
 
 ## Features
 
-- **Events**: create one per trip, household, night out, dinner or anything else, each with its own people and currency
-- **Home**: a recap of every payment still to settle, across all events
+- **Groups**: create one per trip, household, night out, dinner or anything else, each with its own people and currency
+- **Home**: your groups, plus how many payments are still to settle; click the number to see them all
 - Log expenses: who paid, what for, amount, date, and who it's split between (equal split)
-- **Settle up**: the fewest payments needed to settle an event, with "Mark paid" to record each one
+- **Settle up**: the fewest payments needed to settle a group, with "Mark paid" to record each one
 - Per-person balance bars and a full history, with delete and undo
 - Example trip to try it out
 - Light and dark mode (follows your system until you pick one)
@@ -35,11 +35,11 @@ All money is stored in whole cents, so there are no rounding errors. When a cost
 ```
 src/
   App.tsx              state, routing, toasts
-  components/          HomePage, NewEventPage, EventPage and their panels
+  components/          HomePage, NewEventPage, EventPage (a group), SettlePage and panels
   lib/
     settle.ts          balances and settle-up algorithm (+ settle.test.ts)
-    events.ts          event types and helpers
-    router.ts          hash routes (#/, #/new, #/event/:id)
+    events.ts          group types and helpers
+    router.ts          hash routes (#/, #/new, #/settle, #/group/:id)
     format.ts          money and date formatting, amount parsing
     storage.ts         localStorage persistence and migration
     theme.ts           light/dark theme
