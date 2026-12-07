@@ -15,7 +15,9 @@ export function ExpenseList({ expenses, people, currency, onRemove }: Props) {
   return (
     <section className="card card--list" aria-labelledby="list-heading">
       <header className="card__header">
-        <h2 id="list-heading">History</h2>
+        <h2 id="list-heading">
+          <span className="card__step" aria-hidden="true">04</span> History
+        </h2>
         <span className="pill">{expenses.length}</span>
       </header>
 

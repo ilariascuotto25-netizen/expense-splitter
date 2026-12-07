@@ -19,7 +19,7 @@ export function BalancesPanel({ people, balances, settlements, currency, onSettl
     <section className="card card--settle" aria-labelledby="settle-heading">
       <header className="card__header">
         <h2 id="settle-heading">
-          <span className="card__step" aria-hidden="true">03</span> Who owes who
+          <span className="card__step" aria-hidden="true">03</span> Settle up
         </h2>
       </header>
 
@@ -29,7 +29,7 @@ export function BalancesPanel({ people, balances, settlements, currency, onSettl
           <p>
             {people.length < 2
               ? 'Add your crew and a few expenses.'
-              : 'Nobody owes anybody. Add an expense to get going.'}
+              : 'Nobody owes anybody right now.'}
           </p>
         </div>
       ) : (

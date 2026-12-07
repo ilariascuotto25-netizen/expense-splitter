@@ -1,22 +1,59 @@
 import { useEffect, useState } from 'react';
-import type { AppState } from './types';
+import { newId } from './people';
+import type { AppState, Currency, Expense, Person, SplitEvent } from './types';
 
-const KEY = 'splitzy:v1';
+const KEY = 'splitzy:v2';
+/** Before events existed, the app stored a single group under this key. */
+const LEGACY_KEY = 'splitzy:v1';
 
-const EMPTY: AppState = { people: [], expenses: [], currency: 'EUR' };
+const CURRENCIES: Currency[] = ['EUR', 'USD', 'GBP'];
+
+function asCurrency(value: unknown): Currency {
+  return CURRENCIES.includes(value as Currency) ? (value as Currency) : 'EUR';
+}
+
+/**
+ * Build app state from whatever is in storage. Current data wins; otherwise
+ * a legacy single-group save becomes one event so nobody loses their data.
+ */
+export function migrate(currentRaw: string | null, legacyRaw: string | null, now = new Date()): AppState {
+  if (currentRaw) {
+    try {
+      const parsed = JSON.parse(currentRaw) as Partial<AppState>;
+      if (Array.isArray(parsed.events)) return { events: parsed.events };
+    } catch {
+      // Fall through to legacy data or an empty state.
+    }
+  }
+  if (legacyRaw) {
+    try {
+      const old = JSON.parse(legacyRaw) as { people?: Person[]; expenses?: Expense[]; currency?: unknown };
+      const people = Array.isArray(old.people) ? old.people : [];
+      const expenses = Array.isArray(old.expenses) ? old.expenses : [];
+      if (people.length > 0 || expenses.length > 0) {
+        const event: SplitEvent = {
+          id: newId(),
+          name: 'My group',
+          type: 'other',
+          currency: asCurrency(old.currency),
+          people,
+          expenses,
+          createdAt: now.toISOString(),
+        };
+        return { events: [event] };
+      }
+    } catch {
+      // Unreadable legacy data: start fresh.
+    }
+  }
+  return { events: [] };
+}
 
 function load(): AppState {
   try {
-    const raw = localStorage.getItem(KEY);
-    if (!raw) return EMPTY;
-    const parsed = JSON.parse(raw) as Partial<AppState>;
-    return {
-      people: Array.isArray(parsed.people) ? parsed.people : [],
-      expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
-      currency: parsed.currency ?? 'EUR',
-    };
+    return migrate(localStorage.getItem(KEY), localStorage.getItem(LEGACY_KEY));
   } catch {
-    return EMPTY;
+    return { events: [] };
   }
 }
 

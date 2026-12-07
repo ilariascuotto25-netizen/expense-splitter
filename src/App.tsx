@@ -1,36 +1,39 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { BalancesPanel } from './components/BalancesPanel';
-import { ExpenseForm } from './components/ExpenseForm';
-import { ExpenseList } from './components/ExpenseList';
-import { PeoplePanel } from './components/PeoplePanel';
-import { formatMoney, todayISO } from './lib/format';
-import { createPerson, expensesInvolving, newId } from './lib/people';
-import { sampleState } from './lib/sample';
-import { computeBalances, computeSettlements } from './lib/settle';
+import { useEffect, useRef, useState } from 'react';
+import { EventPage } from './components/EventPage';
+import { HomePage } from './components/HomePage';
+import { NewEventPage } from './components/NewEventPage';
+import { createEvent } from './lib/events';
+import { navigate, routes, useRoute } from './lib/router';
+import { sampleEvent } from './lib/sample';
 import { usePersistentState } from './lib/storage';
 import { useTheme } from './lib/theme';
-import type { AppState, Currency, Expense, Person, Settlement } from './lib/types';
+import type { AppState, SplitEvent } from './lib/types';
 
 interface Toast {
   message: string;
   undo?: AppState;
 }
 
-const CURRENCIES: Currency[] = ['EUR', 'USD', 'GBP'];
-
 export default function App() {
   const [state, setState] = usePersistentState();
-  const { people, expenses, currency } = state;
-  const [toast, setToast] = useState<Toast | null>(null);
+  const route = useRoute();
   const [theme, toggleTheme] = useTheme();
+  const [toast, setToast] = useState<Toast | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
-
-  const peopleById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
-  const balances = useMemo(() => computeBalances(people.map((p) => p.id), expenses), [people, expenses]);
-  const settlements = useMemo(() => computeSettlements(balances), [balances]);
-  const totalSpent = expenses.filter((e) => e.kind !== 'payment').reduce((sum, e) => sum + e.amount, 0);
+  const firstRender = useRef(true);
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
+
+  // On page change: start at the top and move focus to the new page title for screen readers.
+  const routeKey = route.name === 'event' ? `event:${route.id}` : route.name;
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    window.scrollTo(0, 0);
+    document.getElementById('page-title')?.focus({ preventScroll: true });
+  }, [routeKey]);
 
   function notify(message: string, undo?: AppState) {
     window.clearTimeout(toastTimer.current);
@@ -38,77 +41,44 @@ export default function App() {
     toastTimer.current = window.setTimeout(() => setToast(null), 6000);
   }
 
-  function addPerson(name: string): string | null {
-    const trimmed = name.trim();
-    if (!trimmed) return 'Type a name first';
-    if (people.some((p) => p.name.toLowerCase() === trimmed.toLowerCase())) return `${trimmed} is already here`;
-    setState((s) => ({ ...s, people: [...s.people, createPerson(trimmed, s.people.length)] }));
-    return null;
+  function updateEvent(id: string) {
+    return (fn: (event: SplitEvent) => SplitEvent, message?: string, undoable = false) => {
+      const before = state;
+      setState((s) => ({ events: s.events.map((e) => (e.id === id ? fn(e) : e)) }));
+      if (message) notify(message, undoable ? before : undefined);
+    };
   }
 
-  function removePerson(person: Person) {
-    const count = expensesInvolving(person.id, expenses);
-    if (count > 0) {
-      notify(`${person.name} is in ${count} expense${count === 1 ? '' : 's'}. Delete those first.`);
-      return;
-    }
+  function addEvent(event: SplitEvent, message: string) {
+    setState((s) => ({ events: [...s.events, event] }));
+    navigate(routes.event(event.id));
+    notify(message);
+  }
+
+  function deleteEvent(event: SplitEvent) {
+    if (!window.confirm(`Delete “${event.name}” and all its expenses? You can undo right after.`)) return;
     const before = state;
-    setState((s) => ({ ...s, people: s.people.filter((p) => p.id !== person.id) }));
-    notify(`Removed ${person.name}`, before);
+    setState((s) => ({ events: s.events.filter((e) => e.id !== event.id) }));
+    navigate(routes.home);
+    notify(`Deleted “${event.name}”`, before);
   }
 
-  function addExpense(expense: Omit<Expense, 'id'>) {
-    setState((s) => ({ ...s, expenses: [...s.expenses, { ...expense, id: newId() }] }));
-    notify(`Added “${expense.description}”`);
+  function undo(snapshot: AppState) {
+    setState(snapshot);
+    setToast(null);
   }
 
-  function removeExpense(expense: Expense) {
-    const before = state;
-    setState((s) => ({ ...s, expenses: s.expenses.filter((e) => e.id !== expense.id) }));
-    notify(`Deleted “${expense.description}”`, before);
-  }
-
-  function settle(s: Settlement) {
-    const from = peopleById.get(s.from)?.name ?? 'Someone';
-    const to = peopleById.get(s.to)?.name ?? 'someone';
-    const before = state;
-    setState((st) => ({
-      ...st,
-      expenses: [
-        ...st.expenses,
-        {
-          id: newId(),
-          description: `${from} paid ${to}`,
-          amount: s.amount,
-          paidBy: s.from,
-          splitAmong: [s.to],
-          date: todayISO(),
-          kind: 'payment',
-        },
-      ],
-    }));
-    notify(`${from} paid ${to} ${formatMoney(s.amount, currency)}`, before);
-  }
-
-  function reset() {
-    if (!window.confirm('Clear all people and expenses? You can undo right after.')) return;
-    const before = state;
-    setState({ people: [], expenses: [], currency });
-    notify('Cleared everything', before);
-  }
-
-  function loadSample() {
-    setState(sampleState());
-    notify('Loaded an example trip');
-  }
+  const currentEvent = route.name === 'event' ? state.events.find((e) => e.id === route.id) : undefined;
 
   return (
     <>
-      <a className="skip-link" href="#main">Skip to content</a>
+      <a className="skip-link" href="#main">
+        Skip to content
+      </a>
 
       <header className="topbar">
         <div className="topbar__inner">
-          <p className="brand">
+          <a className="brand" href={routes.home} aria-label="Splitzy, all events">
             <span className="brand__mark" aria-hidden="true">
               <svg viewBox="0 0 16 16" width="14" height="14">
                 <circle cx="8" cy="3" r="1.6" fill="currentColor" />
@@ -119,19 +89,8 @@ export default function App() {
             <span>
               Splitzy<span className="brand__dot" aria-hidden="true">.</span>
             </span>
-          </p>
+          </a>
           <div className="topbar__actions">
-            <label htmlFor="currency" className="visually-hidden">Currency</label>
-            <select
-              id="currency"
-              className="select-compact"
-              value={currency}
-              onChange={(e) => setState((s) => ({ ...s, currency: e.target.value as Currency }))}
-            >
-              {CURRENCIES.map((c) => (
-                <option key={c} value={c}>{c}</option>
-              ))}
-            </select>
             <button
               type="button"
               className="icon-btn theme-toggle"
@@ -161,52 +120,39 @@ export default function App() {
                 </svg>
               )}
             </button>
-            {people.length > 0 || expenses.length > 0 ? (
-              <button type="button" className="btn btn--ghost btn--sm" onClick={reset}>Reset</button>
-            ) : (
-              <button type="button" className="btn btn--ghost btn--sm" onClick={loadSample}>Try an example</button>
-            )}
           </div>
         </div>
       </header>
 
       <main id="main" className="page">
-        <section className="hero" aria-labelledby="hero-heading">
-          <div>
-            <p className="hero__eyebrow">Shared expenses</p>
-            <h1 id="hero-heading">
-              Split fairly.<br />
-              <em>Settle simply.</em>
-            </h1>
-          </div>
-          <dl className="stats">
-            <div className="stat">
-              <dt>Total spent</dt>
-              <dd>{formatMoney(totalSpent, currency)}</dd>
-            </div>
-            <div className="stat stat--accent">
-              <dt>Payments to settle</dt>
-              <dd>{settlements.length}</dd>
-            </div>
-          </dl>
-        </section>
-
-        <div className="layout">
-          <div className="layout__main">
-            <PeoplePanel people={people} onAdd={addPerson} onRemove={removePerson} />
-            <ExpenseForm people={people} currency={currency} onAdd={addExpense} />
-          </div>
-          <div className="layout__side">
-            <BalancesPanel
-              people={people}
-              balances={balances}
-              settlements={settlements}
-              currency={currency}
-              onSettle={settle}
+        {route.name === 'home' && (
+          <HomePage events={state.events} onTryExample={() => addEvent(sampleEvent(), 'Added an example trip')} />
+        )}
+        {route.name === 'new' && (
+          <NewEventPage onCreate={(input) => addEvent(createEvent(input), `Created “${input.name.trim()}”`)} />
+        )}
+        {route.name === 'event' &&
+          (currentEvent ? (
+            <EventPage
+              key={currentEvent.id}
+              event={currentEvent}
+              onUpdate={updateEvent(currentEvent.id)}
+              onDelete={() => deleteEvent(currentEvent)}
+              onNotify={(m) => notify(m)}
             />
-            <ExpenseList expenses={expenses} people={peopleById} currency={currency} onRemove={removeExpense} />
-          </div>
-        </div>
+          ) : (
+            <section className="card empty">
+              <h1 id="page-title" tabIndex={-1} className="empty__title">
+                Event not found
+              </h1>
+              <p className="muted">It may have been deleted, or it was created in another browser.</p>
+              <div className="empty__actions">
+                <a className="btn btn--primary" href={routes.home}>
+                  Back to all events
+                </a>
+              </div>
+            </section>
+          ))}
       </main>
 
       <footer className="footer">
@@ -218,14 +164,7 @@ export default function App() {
           <div className="toast">
             <span>{toast.message}</span>
             {toast.undo && (
-              <button
-                type="button"
-                className="toast__undo"
-                onClick={() => {
-                  setState(toast.undo!);
-                  setToast(null);
-                }}
-              >
+              <button type="button" className="toast__undo" onClick={() => undo(toast.undo!)}>
                 Undo
               </button>
             )}

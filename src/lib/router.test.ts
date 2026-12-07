@@ -1,0 +1,12 @@
+import { describe, expect, it } from 'vitest';
+import { parseHash, routes } from './router';
+
+describe('parseHash', () => {
+  it('maps hashes to routes', () => {
+    expect(parseHash('')).toEqual({ name: 'home' });
+    expect(parseHash('#/')).toEqual({ name: 'home' });
+    expect(parseHash('#/new')).toEqual({ name: 'new' });
+    expect(parseHash(routes.event('abc-123'))).toEqual({ name: 'event', id: 'abc-123' });
+    expect(parseHash('#/nope/really')).toEqual({ name: 'home' });
+  });
+});

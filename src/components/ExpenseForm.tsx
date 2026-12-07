@@ -57,6 +57,7 @@ export function ExpenseForm({ people, currency, onAdd }: Props) {
     setAmount('');
     setErrors({});
     document.getElementById('expense-description')?.focus();
+    // Keep the payer: people often log several of their own expenses in a row.
   }
 
   return (
@@ -71,6 +72,25 @@ export function ExpenseForm({ people, currency, onAdd }: Props) {
         <p className="muted">You need at least two people before adding expenses.</p>
       ) : (
         <form className="expense-form" onSubmit={handleSubmit} noValidate>
+          <fieldset className="field field--wide payer">
+            <legend>Who paid?</legend>
+            <div className="split__options">
+              {people.map((p) => (
+                <label key={p.id} className={`toggle toggle--radio${paidBy === p.id ? ' toggle--on' : ''}`}>
+                  <input
+                    type="radio"
+                    name="expense-payer"
+                    value={p.id}
+                    checked={paidBy === p.id}
+                    onChange={() => setPaidBy(p.id)}
+                  />
+                  <Avatar person={p} size="sm" />
+                  <span>{p.name}</span>
+                </label>
+              ))}
+            </div>
+          </fieldset>
+
           <div className="field field--wide">
             <label htmlFor="expense-description">What for?</label>
             <input
@@ -104,15 +124,6 @@ export function ExpenseForm({ people, currency, onAdd }: Props) {
           <div className="field">
             <label htmlFor="expense-date">Date</label>
             <input id="expense-date" type="date" value={date} onChange={(e) => setDate(e.target.value || todayISO())} />
-          </div>
-
-          <div className="field field--wide">
-            <label htmlFor="expense-payer">Paid by</label>
-            <select id="expense-payer" value={paidBy} onChange={(e) => setPaidBy(e.target.value)}>
-              {people.map((p) => (
-                <option key={p.id} value={p.id}>{p.name}</option>
-              ))}
-            </select>
           </div>
 
           <fieldset

@@ -1,14 +1,18 @@
 import { createPerson, newId } from './people';
-import type { AppState } from './types';
+import type { SplitEvent } from './types';
 
 /** A small weekend-trip example so first-time visitors can see the app working. */
-export function sampleState(): AppState {
+export function sampleEvent(): SplitEvent {
   const names = ['Alex', 'Sam', 'Priya', 'Jordan'];
   const [a, b, c, d] = names.map(createPerson);
   const all = [a.id, b.id, c.id, d.id];
   const day = (n: number) => `2026-12-0${n}`;
   return {
+    id: newId(),
+    name: 'Ski weekend',
+    type: 'trip',
     currency: 'EUR',
+    createdAt: new Date().toISOString(),
     people: [a, b, c, d],
     expenses: [
       { id: newId(), description: 'Cabin rental', amount: 48000, paidBy: a.id, splitAmong: all, date: day(1) },

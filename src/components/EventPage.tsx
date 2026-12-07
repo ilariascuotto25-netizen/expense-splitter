@@ -1,0 +1,137 @@
+import { useMemo } from 'react';
+import { balancesFor, eventTypeLabel } from '../lib/events';
+import { formatMoney, todayISO } from '../lib/format';
+import { createPerson, expensesInvolving, newId } from '../lib/people';
+import { routes } from '../lib/router';
+import { computeSettlements } from '../lib/settle';
+import type { Currency, Expense, Person, Settlement, SplitEvent } from '../lib/types';
+import { BalancesPanel } from './BalancesPanel';
+import { EventIcon } from './EventIcon';
+import { ExpenseForm } from './ExpenseForm';
+import { ExpenseList } from './ExpenseList';
+import { PeoplePanel } from './PeoplePanel';
+
+const CURRENCIES: Currency[] = ['EUR', 'USD', 'GBP'];
+
+type Update = (fn: (event: SplitEvent) => SplitEvent, message?: string, undoable?: boolean) => void;
+
+interface Props {
+  event: SplitEvent;
+  onUpdate: Update;
+  onDelete: () => void;
+  onNotify: (message: string) => void;
+}
+
+export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
+  const { people, expenses, currency } = event;
+  const peopleById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
+  const balances = useMemo(() => balancesFor(event), [event]);
+  const settlements = useMemo(() => computeSettlements(balances), [balances]);
+
+  function addPerson(name: string): string | null {
+    const trimmed = name.trim();
+    if (!trimmed) return 'Type a name first';
+    if (people.some((p) => p.name.toLowerCase() === trimmed.toLowerCase())) return `${trimmed} is already here`;
+    onUpdate((e) => ({ ...e, people: [...e.people, createPerson(trimmed, e.people.length)] }));
+    return null;
+  }
+
+  function removePerson(person: Person) {
+    const count = expensesInvolving(person.id, expenses);
+    if (count > 0) {
+      onNotify(`${person.name} is in ${count} expense${count === 1 ? '' : 's'}. Delete those first.`);
+      return;
+    }
+    onUpdate((e) => ({ ...e, people: e.people.filter((p) => p.id !== person.id) }), `Removed ${person.name}`, true);
+  }
+
+  function addExpense(expense: Omit<Expense, 'id'>) {
+    onUpdate((e) => ({ ...e, expenses: [...e.expenses, { ...expense, id: newId() }] }), `Added “${expense.description}”`);
+  }
+
+  function removeExpense(expense: Expense) {
+    onUpdate(
+      (e) => ({ ...e, expenses: e.expenses.filter((x) => x.id !== expense.id) }),
+      `Deleted “${expense.description}”`,
+      true,
+    );
+  }
+
+  function settle(s: Settlement) {
+    const from = peopleById.get(s.from)?.name ?? 'Someone';
+    const to = peopleById.get(s.to)?.name ?? 'someone';
+    const payment: Expense = {
+      id: newId(),
+      description: `${from} paid ${to}`,
+      amount: s.amount,
+      paidBy: s.from,
+      splitAmong: [s.to],
+      date: todayISO(),
+      kind: 'payment',
+    };
+    onUpdate((e) => ({ ...e, expenses: [...e.expenses, payment] }), `${from} paid ${to} ${formatMoney(s.amount, currency)}`, true);
+  }
+
+  return (
+    <>
+      <a className="back-link" href={routes.home}>
+        <span aria-hidden="true">←</span> All events
+      </a>
+
+      <header className="page-header page-header--event">
+        <div>
+          <p className="hero__eyebrow event-eyebrow">
+            <EventIcon type={event.type} size={14} />
+            {eventTypeLabel(event.type)}
+          </p>
+          <h1 id="page-title" tabIndex={-1}>
+            {event.name}
+          </h1>
+          <p className="page-header__meta">
+            {people.length} {people.length === 1 ? 'person' : 'people'} ·{' '}
+            {settlements.length === 0
+              ? 'all settled'
+              : `${settlements.length} payment${settlements.length === 1 ? '' : 's'} to settle`}
+          </p>
+        </div>
+        <div className="page-header__actions">
+          <label htmlFor="event-currency" className="visually-hidden">
+            Currency
+          </label>
+          <select
+            id="event-currency"
+            className="select-compact"
+            value={currency}
+            onChange={(e) => onUpdate((ev) => ({ ...ev, currency: e.target.value as Currency }))}
+          >
+            {CURRENCIES.map((c) => (
+              <option key={c} value={c}>
+                {c}
+              </option>
+            ))}
+          </select>
+          <button type="button" className="btn btn--ghost btn--sm" onClick={onDelete}>
+            Delete event
+          </button>
+        </div>
+      </header>
+
+      <div className="layout">
+        <div className="layout__main">
+          <PeoplePanel people={people} onAdd={addPerson} onRemove={removePerson} />
+          <ExpenseForm people={people} currency={currency} onAdd={addExpense} />
+        </div>
+        <div className="layout__side">
+          <BalancesPanel
+            people={people}
+            balances={balances}
+            settlements={settlements}
+            currency={currency}
+            onSettle={settle}
+          />
+          <ExpenseList expenses={expenses} people={peopleById} currency={currency} onRemove={removeExpense} />
+        </div>
+      </div>
+    </>
+  );
+}

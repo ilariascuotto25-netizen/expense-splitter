@@ -20,10 +20,22 @@ export interface Expense {
 
 export type Currency = 'EUR' | 'USD' | 'GBP';
 
-export interface AppState {
+export type EventType = 'trip' | 'household' | 'night-out' | 'dinner' | 'other';
+
+/** A group of people sharing costs for one occasion: a trip, a flat, a night out. */
+export interface SplitEvent {
+  id: string;
+  name: string;
+  type: EventType;
+  currency: Currency;
   people: Person[];
   expenses: Expense[];
-  currency: Currency;
+  /** ISO timestamp. */
+  createdAt: string;
+}
+
+export interface AppState {
+  events: SplitEvent[];
 }
 
 export interface Settlement {
