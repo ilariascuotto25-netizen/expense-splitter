@@ -10,19 +10,14 @@ interface Props {
   onSettle: (s: Settlement) => void;
 }
 
-export function BalancesPanel({ people, balances, settlements, currency, onSettle }: Props) {
+/** The settle-up view: the fewest payments that clear the group, plus everyone's balance. */
+export function SettleUp({ people, balances, settlements, currency, onSettle }: Props) {
   const byId = new Map(people.map((p) => [p.id, p]));
   const max = Math.max(1, ...[...balances.values()].map(Math.abs));
   const hasActivity = [...balances.values()].some((v) => v !== 0);
 
   return (
-    <section className="card card--settle" aria-labelledby="settle-heading">
-      <header className="card__header">
-        <h2 id="settle-heading">
-          <span className="card__step" aria-hidden="true">03</span> Settle up
-        </h2>
-      </header>
-
+    <div className="settle-up">
       {settlements.length === 0 ? (
         <div className="all-square">
           <p className="all-square__big">{hasActivity || people.length < 2 ? 'Nothing to settle yet' : 'All square'}</p>
@@ -101,6 +96,6 @@ export function BalancesPanel({ people, balances, settlements, currency, onSettl
           </ul>
         </>
       )}
-    </section>
+    </div>
   );
 }

@@ -1667,6 +1667,20 @@ a.btn {
   gap: 1.25rem;
 }
 
+.btn__badge {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.4rem;
+  height: 1.4rem;
+  padding: 0 0.35rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-text);
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
 /* ==========================================================================
    Toast
    ========================================================================== */

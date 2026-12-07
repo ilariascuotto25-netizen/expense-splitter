@@ -5,12 +5,12 @@ import { createPerson, expensesInvolving, newId } from '../lib/people';
 import { routes } from '../lib/router';
 import { computeSettlements } from '../lib/settle';
 import type { Currency, Expense, Person, Settlement, SplitEvent } from '../lib/types';
-import { BalancesPanel } from './BalancesPanel';
 import { Dialog } from './Dialog';
 import { EventIcon } from './EventIcon';
 import { ExpenseForm } from './ExpenseForm';
 import { ExpenseList } from './ExpenseList';
 import { PeoplePanel } from './PeoplePanel';
+import { SettleUp } from './SettleUp';
 
 const CURRENCIES: Currency[] = ['EUR', 'USD', 'GBP'];
 
@@ -29,6 +29,7 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
   const balances = useMemo(() => balancesFor(event), [event]);
   const settlements = useMemo(() => computeSettlements(balances), [balances]);
   const [addingExpense, setAddingExpense] = useState(false);
+  const [settling, setSettling] = useState(false);
 
   function addPerson(name: string): string | null {
     const trimmed = name.trim();
@@ -90,6 +91,15 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
           </p>
         </div>
         <div className="page-header__actions">
+          <button type="button" className="btn btn--primary" onClick={() => setSettling(true)}>
+            Settle up
+            {settlements.length > 0 && (
+              <span className="btn__badge">
+                {settlements.length}
+                <span className="visually-hidden"> payment{settlements.length === 1 ? '' : 's'} to settle</span>
+              </span>
+            )}
+          </button>
           <label htmlFor="event-currency" className="visually-hidden">
             Currency
           </label>
@@ -116,13 +126,6 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
           <PeoplePanel people={people} onAdd={addPerson} onRemove={removePerson} />
         </div>
         <div className="layout__side">
-          <BalancesPanel
-            people={people}
-            balances={balances}
-            settlements={settlements}
-            currency={currency}
-            onSettle={settle}
-          />
           <ExpenseList
             expenses={expenses}
             people={peopleById}
@@ -133,6 +136,27 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
           />
         </div>
       </div>
+
+      <Dialog
+        open={settling}
+        onClose={() => setSettling(false)}
+        title="Settle up"
+        description={
+          settlements.length === 0
+            ? event.name
+            : settlements.length === 1
+              ? `1 payment settles everything in ${event.name}`
+              : `${settlements.length} payments settle everything in ${event.name}`
+        }
+      >
+        <SettleUp
+          people={people}
+          balances={balances}
+          settlements={settlements}
+          currency={currency}
+          onSettle={settle}
+        />
+      </Dialog>
 
       <Dialog
         open={addingExpense}
