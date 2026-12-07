@@ -1694,6 +1694,80 @@ a.btn {
   }
 }
 
+.empty--home {
+  max-width: 680px;
+}
+
+.how-it-works {
+  display: grid;
+  gap: 0.75rem;
+  margin: 1.5rem 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+@media (min-width: 640px) {
+  .how-it-works {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.how-it-works__step {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  font-size: 0.875rem;
+  line-height: 1.4;
+}
+
+@media (min-width: 640px) {
+  .how-it-works__step {
+    flex-direction: column;
+  }
+}
+
+.how-it-works__step strong {
+  display: block;
+  margin-bottom: 0.15rem;
+  font-weight: 500;
+}
+
+.how-it-works__emoji {
+  font-size: 1.5rem;
+  line-height: 1;
+}
+
+.empty-inline {
+  padding: 2rem 1rem 0.5rem;
+  border-top: 1px solid var(--line);
+  text-align: center;
+}
+
+.empty-inline__emoji {
+  display: block;
+  margin-bottom: 0.6rem;
+  font-size: 2rem;
+  line-height: 1;
+}
+
+.empty-inline__title {
+  margin-bottom: 0.25rem;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.empty-inline .muted {
+  max-width: 34ch;
+  margin: 0 auto;
+  font-size: 0.875rem;
+}
+
 /* ==========================================================================
    Toast
    ========================================================================== */

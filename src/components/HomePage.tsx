@@ -4,6 +4,12 @@ import type { SplitEvent } from '../lib/types';
 import { Avatar } from './Avatar';
 import { EventIcon } from './EventIcon';
 
+const HOW_IT_WORKS = [
+  { emoji: '👥', title: 'Create a group', text: 'Name it and add the people.' },
+  { emoji: '🧾', title: 'Add expenses', text: 'Who paid, how much, and for whom.' },
+  { emoji: '🤝', title: 'Settle up', text: 'See the fewest payments to even out.' },
+];
+
 interface Props {
   events: SplitEvent[];
   onTryExample: () => void;
@@ -47,12 +53,24 @@ export function HomePage({ events, onTryExample }: Props) {
       </section>
 
       {events.length === 0 ? (
-        <section className="card empty" aria-labelledby="empty-heading">
-          <h2 id="empty-heading">Start a group</h2>
+        <section className="card empty empty--home" aria-labelledby="empty-heading">
+          <h2 id="empty-heading">Start your first group</h2>
           <p className="muted">
-            A group is anyone you share costs with: on a trip, in your flat, on a night out. Add the people, log who paid
-            for what, and Splitzy works out who pays whom.
+            A group is anyone you share costs with: on a trip, in your flat, on a night out.
           </p>
+          <ol className="how-it-works">
+            {HOW_IT_WORKS.map((step) => (
+              <li key={step.title} className="how-it-works__step">
+                <span className="how-it-works__emoji" aria-hidden="true">
+                  {step.emoji}
+                </span>
+                <span>
+                  <strong>{step.title}</strong>
+                  <span className="muted">{step.text}</span>
+                </span>
+              </li>
+            ))}
+          </ol>
           <div className="empty__actions">
             <a className="btn btn--primary btn--lg" href={routes.new}>
               Create a group

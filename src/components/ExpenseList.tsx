@@ -23,7 +23,17 @@ export function ExpenseList({ expenses, people, currency, onRemove, onAdd, canAd
       </header>
 
       {sorted.length === 0 ? (
-        <p className="muted">No expenses yet. They'll show up here.</p>
+        <div className="empty-inline">
+          <span className="empty-inline__emoji" aria-hidden="true">
+            🧾
+          </span>
+          <p className="empty-inline__title">No expenses yet</p>
+          <p className="muted">
+            {canAdd
+              ? 'Add the first one: who paid, how much, and who it was for.'
+              : 'Once your crew has two people, add what everyone paid for.'}
+          </p>
+        </div>
       ) : (
         <ul className="expenses">
           {sorted.map((e) => {
