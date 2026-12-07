@@ -2,7 +2,7 @@ import { settlementsFor } from '../lib/events';
 import { formatMoney } from '../lib/format';
 import { routes } from '../lib/router';
 import type { Settlement, SplitEvent } from '../lib/types';
-import { EventIcon } from './EventIcon';
+import { TypeEmoji } from './TypeEmoji';
 
 interface Props {
   events: SplitEvent[];
@@ -54,7 +54,7 @@ function SettleGroup({ event, settlements }: { event: SplitEvent; settlements: S
     <section className="card recap" aria-labelledby={headingId}>
       <header className="card__header">
         <h2 id={headingId} className="recap__title">
-          <EventIcon type={event.type} size={18} />
+          <TypeEmoji type={event.type} size="md" />
           {event.name}
         </h2>
         <a className="recap__open" href={routes.event(event.id)}>

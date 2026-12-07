@@ -1076,12 +1076,6 @@ a.brand {
   font-size: 0.9375rem;
 }
 
-.event-eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
 h1[tabindex='-1']:focus {
   outline: none;
 }
@@ -1140,10 +1134,6 @@ a.btn {
   display: flex;
   align-items: center;
   gap: 0.6rem;
-}
-
-.recap__title .event-icon {
-  color: var(--muted);
 }
 
 .recap__open {
@@ -1766,6 +1756,65 @@ a.btn {
   max-width: 34ch;
   margin: 0 auto;
   font-size: 0.875rem;
+}
+
+/* Group type emoji: plain inline, or in a soft tile at larger sizes. */
+.type-emoji {
+  display: inline-grid;
+  place-items: center;
+  flex-shrink: 0;
+  line-height: 1;
+}
+
+.type-emoji--md {
+  font-size: 1.15rem;
+}
+
+.type-emoji--lg,
+.type-emoji--xl {
+  border: 1px solid var(--line);
+  background: var(--surface-2);
+}
+
+.type-emoji--lg {
+  width: 40px;
+  height: 40px;
+  border-radius: 10px;
+  font-size: 1.25rem;
+}
+
+.type-emoji--xl {
+  width: 64px;
+  height: 64px;
+  border-radius: 16px;
+  font-size: 2rem;
+}
+
+.event-card__type {
+  gap: 0.7rem;
+}
+
+.group-header__title {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+
+.group-header__title > div {
+  min-width: 0;
+}
+
+.group-header__title .hero__eyebrow {
+  margin-bottom: 0.35rem;
+}
+
+@media (max-width: 560px) {
+  .type-emoji--xl {
+    width: 52px;
+    height: 52px;
+    border-radius: 14px;
+    font-size: 1.6rem;
+  }
 }
 
 /* ==========================================================================

@@ -6,7 +6,7 @@ import { routes } from '../lib/router';
 import { computeSettlements } from '../lib/settle';
 import type { Currency, Expense, Person, Settlement, SplitEvent } from '../lib/types';
 import { Dialog } from './Dialog';
-import { EventIcon } from './EventIcon';
+import { TypeEmoji } from './TypeEmoji';
 import { ExpenseForm } from './ExpenseForm';
 import { ExpenseList } from './ExpenseList';
 import { PeoplePanel } from './PeoplePanel';
@@ -77,13 +77,13 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
       <header className="page-header group-header">
         <div className="group-header__top">
           <div className="group-header__title">
-            <p className="hero__eyebrow event-eyebrow">
-              <EventIcon type={event.type} size={14} />
-              {eventTypeLabel(event.type)}
-            </p>
-            <h1 id="page-title" tabIndex={-1}>
-              {event.name}
-            </h1>
+            <TypeEmoji type={event.type} size="xl" />
+            <div>
+              <p className="hero__eyebrow">{eventTypeLabel(event.type)}</p>
+              <h1 id="page-title" tabIndex={-1}>
+                {event.name}
+              </h1>
+            </div>
           </div>
           <button type="button" className="btn btn--primary btn--lg" onClick={() => setSettling(true)}>
             Settle up

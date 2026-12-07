@@ -2,7 +2,7 @@ import { eventTypeLabel, settlementsFor } from '../lib/events';
 import { routes } from '../lib/router';
 import type { SplitEvent } from '../lib/types';
 import { Avatar } from './Avatar';
-import { EventIcon } from './EventIcon';
+import { TypeEmoji } from './TypeEmoji';
 
 const HOW_IT_WORKS = [
   { emoji: '👥', title: 'Create a group', text: 'Name it and add the people.' },
@@ -112,7 +112,7 @@ function EventCard({ event, pending }: { event: SplitEvent; pending: number }) {
   return (
     <article className="event-card">
       <p className="event-card__type">
-        <EventIcon type={event.type} size={16} />
+        <TypeEmoji type={event.type} size="lg" />
         {eventTypeLabel(event.type)}
       </p>
       <h3 className="event-card__name">

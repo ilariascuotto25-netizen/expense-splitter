@@ -15,6 +15,10 @@ export function eventTypeLabel(type: EventType): string {
   return EVENT_TYPES.find((t) => t.value === type)?.label ?? 'Other';
 }
 
+export function eventTypeEmoji(type: EventType): string {
+  return EVENT_TYPES.find((t) => t.value === type)?.emoji ?? '✨';
+}
+
 export function createEvent(input: { name: string; type: EventType; currency: Currency; people: string[] }): SplitEvent {
   return {
     id: newId(),
