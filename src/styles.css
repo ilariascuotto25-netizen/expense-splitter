@@ -45,14 +45,15 @@
 }
 
 html[data-theme='dark'] {
-  --bg: #0e0e10;
-  --surface: #161619;
-  --surface-2: #1d1d21;
-  --text: #ededea;
+  /* Layered greys: each step up is a little lighter, so depth reads without borders. */
+  --bg: #0b0b0d;
+  --surface: #151517;
+  --surface-2: #1e1e21;
+  --text: #eeede9;
   --muted: #a3a29c;
-  --faint: #6f6e69;
-  --line: #26262b;
-  --line-strong: #36363c;
+  --faint: #73726d;
+  --line: rgba(255, 255, 255, 0.07);
+  --line-strong: rgba(255, 255, 255, 0.13);
 
   --accent-soft: rgba(47, 125, 91, 0.22);
 
@@ -2281,4 +2282,48 @@ a.btn {
     opacity: 1;
     transform: none;
   }
+}
+
+/* ==========================================================================
+   Dark mode polish
+   ========================================================================== */
+/* A faint emerald glow at the top of the page. */
+html[data-theme='dark'] body {
+  background:
+    radial-gradient(1100px 520px at 50% -220px, rgba(47, 125, 91, 0.14), transparent 70%) no-repeat,
+    var(--bg);
+}
+
+html[data-theme='dark'] .topbar {
+  border-bottom-color: rgba(255, 255, 255, 0.05);
+}
+
+/* Main buttons: a lit top edge, and an emerald glow on hover. */
+html[data-theme='dark'] .btn--primary {
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 1px 2px rgba(0, 0, 0, 0.5);
+}
+
+html[data-theme='dark'] .btn--primary:hover:not(:disabled) {
+  background: #ffffff;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.6),
+    0 0 0 1px var(--accent-ring),
+    0 10px 30px -8px rgba(47, 125, 91, 0.55);
+}
+
+html[data-theme='dark'] .btn--primary {
+  transition:
+    background-color var(--speed) var(--ease),
+    box-shadow 300ms var(--ease),
+    transform var(--speed) var(--ease);
+}
+
+html[data-theme='dark'] .dialog::backdrop {
+  background: rgba(0, 0, 0, 0.6);
+}
+
+html[data-theme='dark'] .summary__value--open {
+  text-shadow: 0 0 32px rgba(47, 125, 91, 0.35);
 }
