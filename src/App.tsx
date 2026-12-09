@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { EventPage } from './components/EventPage';
+import { FeedbackPage } from './components/FeedbackPage';
 import { HomePage } from './components/HomePage';
 import { NewEventPage } from './components/NewEventPage';
 import { SettlePage } from './components/SettlePage';
@@ -93,6 +94,13 @@ export default function App() {
             </span>
           </a>
           <div className="topbar__actions">
+            <a
+              className={`topbar__link${route.name === 'feedback' ? ' topbar__link--active' : ''}`}
+              href={routes.feedback}
+              aria-current={route.name === 'feedback' ? 'page' : undefined}
+            >
+              Feedback
+            </a>
             <button
               type="button"
               className="icon-btn theme-toggle"
@@ -131,6 +139,7 @@ export default function App() {
           <HomePage events={state.events} onTryExample={() => addEvent(sampleEvent(), 'Added an example trip')} />
         )}
         {route.name === 'settle' && <SettlePage events={state.events} />}
+        {route.name === 'feedback' && <FeedbackPage />}
         {route.name === 'new' && (
           <NewEventPage onCreate={(input) => addEvent(createEvent(input), `Created “${input.name.trim()}”`)} />
         )}

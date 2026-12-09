@@ -7,6 +7,7 @@ describe('parseHash', () => {
     expect(parseHash('#/')).toEqual({ name: 'home' });
     expect(parseHash('#/new')).toEqual({ name: 'new' });
     expect(parseHash('#/settle')).toEqual({ name: 'settle' });
+    expect(parseHash(routes.feedback)).toEqual({ name: 'feedback' });
     expect(parseHash(routes.event('abc-123'))).toEqual({ name: 'event', id: 'abc-123' });
     expect(routes.event('abc')).toBe('#/group/abc');
     expect(parseHash('#/event/old-link')).toEqual({ name: 'event', id: 'old-link' });

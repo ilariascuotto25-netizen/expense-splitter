@@ -10,6 +10,7 @@ Add the people in your group, log who paid for what, and see the smallest set of
 - **Settle up**: the fewest payments needed to settle a group, with "Mark paid" to record each one
 - Per-person balance bars and a full history, with delete and undo
 - Example trip to try it out
+- **Feedback** form (rating, topic, message, optional name and email) with validation, sent through [Formspree](https://formspree.io): set your endpoint in `src/lib/feedback.ts`
 - Light and dark mode (follows your system until you pick one)
 - Responsive from phone to desktop, keyboard-friendly, honours reduced-motion settings
 
