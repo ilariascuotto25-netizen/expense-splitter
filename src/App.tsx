@@ -3,6 +3,7 @@ import { EventPage } from './components/EventPage';
 import { HomePage } from './components/HomePage';
 import { NewEventPage } from './components/NewEventPage';
 import { SettlePage } from './components/SettlePage';
+import { ToastRegion } from './components/ToastRegion';
 import { createEvent } from './lib/events';
 import { navigate, routes, useRoute } from './lib/router';
 import { sampleEvent } from './lib/sample';
@@ -157,7 +158,7 @@ export default function App() {
           ))}
       </main>
 
-      <div className="toast-region" role="status" aria-live="polite">
+      <ToastRegion toastKey={toast} message={toast?.message ?? null}>
         {toast && (
           <div className="toast">
             <span>{toast.message}</span>
@@ -168,7 +169,7 @@ export default function App() {
             )}
           </div>
         )}
-      </div>
+      </ToastRegion>
     </>
   );
 }
