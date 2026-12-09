@@ -92,7 +92,6 @@ html[data-theme='dark'] {
   --font-display: 'Manrope', 'Inter', system-ui, sans-serif;
   --font-logo: 'DM Serif Display', 'Iowan Old Style', Georgia, serif;
   --font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
-  --font-mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 
   --radius: 18px;
   --radius-sm: 10px;
@@ -121,7 +120,10 @@ body {
   line-height: 1.55;
   color: var(--text);
   background: var(--bg);
+  font-feature-settings: 'cv11', 'ss01';
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
 }
 
 h1,
@@ -129,6 +131,7 @@ h2,
 h3 {
   margin: 0;
   font-weight: 400;
+  text-wrap: balance;
 }
 
 p {
@@ -185,9 +188,7 @@ button {
 }
 
 .num {
-  font-family: var(--font-mono);
-  font-variant-numeric: tabular-nums;
-  letter-spacing: -0.01em;
+  font-variant-numeric: tabular-nums lining-nums;
 }
 
 /* ==========================================================================
@@ -437,7 +438,7 @@ button {
 .hero__eyebrow {
   margin-bottom: 0.9rem;
   color: var(--muted);
-  font-family: var(--font-mono);
+  font-weight: 600;
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -510,22 +511,30 @@ button {
   gap: 0.75rem;
   font-family: var(--font-display);
   font-size: clamp(1.2rem, 2.6vw, 1.4rem);
-  font-weight: 500;
+  font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.025em;
+  letter-spacing: -0.035em;
 }
 
 .card__step {
   color: var(--faint);
-  font-family: var(--font-mono);
   font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
 }
 
 .pill {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.6rem;
+  height: 1.6rem;
+  padding: 0 0.55rem;
+  border-radius: 999px;
+  background: var(--surface-2);
   color: var(--muted);
-  font-family: var(--font-mono);
   font-size: 0.75rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
@@ -879,7 +888,7 @@ input[aria-invalid='true'] {
 .balances__heading {
   margin: 1.75rem 0 0.9rem;
   color: var(--muted);
-  font-family: var(--font-mono);
+  font-weight: 600;
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
@@ -944,7 +953,6 @@ input[aria-invalid='true'] {
 .balance__value {
   min-width: 6.5rem;
   text-align: right;
-  font-family: var(--font-mono);
   font-size: 0.8125rem;
   font-variant-numeric: tabular-nums;
 }
@@ -1035,11 +1043,11 @@ input[aria-invalid='true'] {
   border-radius: 4px;
   background: var(--accent-soft);
   color: var(--text);
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  line-height: 1.45;
+  font-size: 0.625rem;
+  font-weight: 600;
+  line-height: 1.6;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.08em;
 }
 
 /* ==========================================================================
@@ -1086,7 +1094,7 @@ a.brand {
   font-size: clamp(2rem, 5vw, 3.25rem);
   font-weight: 300;
   line-height: 1.05;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.05em;
 }
 
 .page-header__meta {
@@ -1272,7 +1280,7 @@ a.btn {
   align-items: center;
   gap: 0.45rem;
   color: var(--muted);
-  font-family: var(--font-mono);
+  font-weight: 600;
   font-size: 0.6875rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;

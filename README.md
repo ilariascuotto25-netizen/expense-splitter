@@ -48,4 +48,4 @@ src/
   styles.css           design tokens and all styles
 ```
 
-Built with React, TypeScript and Vite. Type: Manrope (headings), Inter (text), JetBrains Mono (figures), DM Serif Display (logo only).
+Built with React, TypeScript and Vite. Type: Manrope (headings), Inter (text and figures), DM Serif Display (logo only).
