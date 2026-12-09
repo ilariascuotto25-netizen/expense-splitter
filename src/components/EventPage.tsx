@@ -6,6 +6,7 @@ import { routes } from '../lib/router';
 import { computeSettlements } from '../lib/settle';
 import type { Currency, Expense, Person, Settlement, SplitEvent } from '../lib/types';
 import { Dialog } from './Dialog';
+import { Money } from './Money';
 import { TypeEmoji } from './TypeEmoji';
 import { ExpenseForm } from './ExpenseForm';
 import { ExpenseList } from './ExpenseList';
@@ -26,6 +27,11 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
   const peopleById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
   const balances = useMemo(() => balancesFor(event), [event]);
   const settlements = useMemo(() => computeSettlements(balances), [balances]);
+  const totalSpent = useMemo(
+    () => expenses.reduce((sum, e) => (e.kind === 'payment' ? sum : sum + e.amount), 0),
+    [expenses],
+  );
+  const toSettle = settlements.reduce((sum, s) => sum + s.amount, 0);
   const [addingExpense, setAddingExpense] = useState(false);
   const [settling, setSettling] = useState(false);
 
@@ -113,6 +119,21 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
           </div>
         </div>
       </header>
+
+      <dl className="summary">
+        <div className="summary__item">
+          <dt>Total spent</dt>
+          <dd>
+            <Money cents={totalSpent} currency={currency} />
+          </dd>
+        </div>
+        <div className="summary__item">
+          <dt>Left to settle</dt>
+          <dd className={toSettle > 0 ? 'summary__value--open' : undefined}>
+            {toSettle > 0 ? <Money cents={toSettle} currency={currency} /> : 'All square'}
+          </dd>
+        </div>
+      </dl>
 
       <div className="group-sections">
         <PeoplePanel

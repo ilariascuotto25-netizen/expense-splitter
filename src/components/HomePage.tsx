@@ -2,6 +2,7 @@ import { eventTypeLabel, settlementsFor } from '../lib/events';
 import { routes } from '../lib/router';
 import type { SplitEvent } from '../lib/types';
 import { Avatar } from './Avatar';
+import { Money } from './Money';
 import { TypeEmoji } from './TypeEmoji';
 
 const HOW_IT_WORKS = [
@@ -107,7 +108,9 @@ export function HomePage({ events, onTryExample }: Props) {
 }
 
 function EventCard({ event, pending }: { event: SplitEvent; pending: number }) {
-  const shared = event.expenses.filter((e) => e.kind !== 'payment').length;
+  const sharedExpenses = event.expenses.filter((e) => e.kind !== 'payment');
+  const shared = sharedExpenses.length;
+  const total = sharedExpenses.reduce((sum, e) => sum + e.amount, 0);
   const shown = event.people.slice(0, 4);
   return (
     <article className="event-card">
@@ -120,6 +123,10 @@ function EventCard({ event, pending }: { event: SplitEvent; pending: number }) {
           {event.name}
         </a>
       </h3>
+      <p className="event-card__total">
+        <Money cents={total} currency={event.currency} />
+        <span className="visually-hidden"> spent</span>
+      </p>
       <div className="event-card__people">
         <span className="avatar-stack" aria-hidden="true">
           {shown.map((p) => (

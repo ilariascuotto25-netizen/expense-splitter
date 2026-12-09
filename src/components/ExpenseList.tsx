@@ -1,6 +1,7 @@
-import { formatDate, formatMoney } from '../lib/format';
+import { formatDate } from '../lib/format';
 import type { Currency, Expense, Person } from '../lib/types';
 import { Avatar } from './Avatar';
+import { Money } from './Money';
 
 interface Props {
   expenses: Expense[];
@@ -58,7 +59,9 @@ export function ExpenseList({ expenses, people, currency, onRemove, onAdd, canAd
                     )}
                   </p>
                 </div>
-                <p className="expense__amount">{formatMoney(e.amount, currency)}</p>
+                <p className="expense__amount">
+                  <Money cents={e.amount} currency={currency} />
+                </p>
                 <button
                   type="button"
                   className="icon-btn icon-btn--danger"

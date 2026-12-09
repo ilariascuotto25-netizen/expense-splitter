@@ -1,0 +1,19 @@
+import { moneyParts } from '../lib/format';
+import type { Currency } from '../lib/types';
+
+interface Props {
+  cents: number;
+  currency: Currency;
+  className?: string;
+}
+
+/** An amount with the cents set smaller and lighter, e.g. €156,00. Reads as one value to screen readers. */
+export function Money({ cents, currency, className }: Props) {
+  const { main, cents: tail } = moneyParts(cents, currency);
+  return (
+    <span className={`money${className ? ` ${className}` : ''}`}>
+      {main}
+      {tail && <span className="money__cents">{tail}</span>}
+    </span>
+  );
+}

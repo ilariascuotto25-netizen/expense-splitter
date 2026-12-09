@@ -1,6 +1,7 @@
 import { formatMoney } from '../lib/format';
 import type { Currency, Person, Settlement } from '../lib/types';
 import { Avatar } from './Avatar';
+import { Money } from './Money';
 
 interface Props {
   people: Person[];
@@ -45,7 +46,7 @@ export function SettleUp({ people, balances, settlements, currency, onSettle }: 
                   </p>
                 </div>
                 <div className="settlement__right">
-                  <span className="settlement__amount">{formatMoney(s.amount, currency)}</span>
+                  <Money cents={s.amount} currency={currency} className="settlement__amount" />
                   <button
                     type="button"
                     className="btn btn--outline btn--sm"
