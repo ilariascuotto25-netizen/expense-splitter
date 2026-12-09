@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { eventTypeLabel, settlementsFor } from '../lib/events';
 import { routes } from '../lib/router';
 import type { SplitEvent } from '../lib/types';
@@ -94,8 +95,8 @@ export function HomePage({ events, onTryExample }: Props) {
               </a>
             </header>
             <ul className="event-grid">
-              {sorted.map(({ event, settlements }) => (
-                <li key={event.id}>
+              {sorted.map(({ event, settlements }, index) => (
+                <li key={event.id} className="event-grid__item" style={{ '--i': Math.min(index, 8) } as CSSProperties}>
                   <EventCard event={event} pending={settlements.length} />
                 </li>
               ))}

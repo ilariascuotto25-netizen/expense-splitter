@@ -1,3 +1,4 @@
+import type { CSSProperties } from 'react';
 import { formatDate } from '../lib/format';
 import type { Currency, Expense, Person } from '../lib/types';
 import { Avatar } from './Avatar';
@@ -37,7 +38,7 @@ export function ExpenseList({ expenses, people, currency, onRemove, onAdd, canAd
         </div>
       ) : (
         <ul className="expenses">
-          {sorted.map((e) => {
+          {sorted.map((e, index) => {
             const payer = people.get(e.paidBy);
             const isPayment = e.kind === 'payment';
             const who =
@@ -45,7 +46,11 @@ export function ExpenseList({ expenses, people, currency, onRemove, onAdd, canAd
                 ? 'everyone'
                 : e.splitAmong.map((id) => people.get(id)?.name ?? '?').join(', ');
             return (
-              <li key={e.id} className={`expense${isPayment ? ' expense--payment' : ''}`}>
+              <li
+                key={e.id}
+                className={`expense${isPayment ? ' expense--payment' : ''}`}
+                style={{ '--i': Math.min(index, 8) } as CSSProperties}
+              >
                 {payer && <Avatar person={payer} />}
                 <div className="expense__body">
                   <p className="expense__title">{e.description}</p>

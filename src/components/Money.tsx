@@ -1,4 +1,5 @@
 import { moneyParts } from '../lib/format';
+import { useCountUp } from '../lib/useCountUp';
 import type { Currency } from '../lib/types';
 
 interface Props {
@@ -16,4 +17,10 @@ export function Money({ cents, currency, className }: Props) {
       {tail && <span className="money__cents">{tail}</span>}
     </span>
   );
+}
+
+/** Money that counts up to its value when it appears or changes. */
+export function AnimatedMoney(props: Props) {
+  const shown = useCountUp(props.cents);
+  return <Money {...props} cents={shown} />;
 }

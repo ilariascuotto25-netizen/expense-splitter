@@ -7,7 +7,7 @@ import { computeSettlements } from '../lib/settle';
 import type { Expense, Person, Settlement, SplitEvent } from '../lib/types';
 import { Dialog } from './Dialog';
 import { GroupMenu } from './GroupMenu';
-import { Money } from './Money';
+import { AnimatedMoney } from './Money';
 import { TypeEmoji } from './TypeEmoji';
 import { ExpenseForm } from './ExpenseForm';
 import { ExpenseList } from './ExpenseList';
@@ -108,13 +108,13 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
         <div className="summary__item">
           <dt>Total spent</dt>
           <dd>
-            <Money cents={totalSpent} currency={currency} />
+            <AnimatedMoney cents={totalSpent} currency={currency} />
           </dd>
         </div>
         <div className="summary__item">
           <dt>Left to settle</dt>
           <dd className={toSettle > 0 ? 'summary__value--open' : undefined}>
-            {toSettle > 0 ? <Money cents={toSettle} currency={currency} /> : 'All square'}
+            {toSettle > 0 ? <AnimatedMoney cents={toSettle} currency={currency} /> : 'All square'}
           </dd>
         </div>
       </dl>

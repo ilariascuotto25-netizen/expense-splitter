@@ -21,6 +21,12 @@ export function SettleUp({ people, balances, settlements, currency, onSettle }: 
     <div className="settle-up">
       {settlements.length === 0 ? (
         <div className="all-square">
+          {!hasActivity && people.length >= 2 && (
+            <svg className="all-square__check" viewBox="0 0 48 48" width="48" height="48" aria-hidden="true">
+              <circle cx="24" cy="24" r="22" />
+              <path d="M15 24.5l6 6 12-13" />
+            </svg>
+          )}
           <p className="all-square__big">{hasActivity || people.length < 2 ? 'Nothing to settle yet' : 'All square'}</p>
           <p>
             {people.length < 2
