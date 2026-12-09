@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { confetti } from '../lib/celebrate';
 import { balancesFor, eventTypeLabel, paymentFor } from '../lib/events';
 import { formatMoney } from '../lib/format';
 import { createPerson, expensesInvolving, newId } from '../lib/people';
@@ -70,7 +71,16 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
     const from = peopleById.get(s.from)?.name ?? 'Someone';
     const to = peopleById.get(s.to)?.name ?? 'someone';
     const payment = paymentFor(s, from, to);
-    onUpdate((e) => ({ ...e, expenses: [...e.expenses, payment] }), `${from} paid ${to} ${formatMoney(s.amount, currency)}`, true);
+    const settlesEverything = settlements.length === 1;
+    onUpdate(
+      (e) => ({ ...e, expenses: [...e.expenses, payment] }),
+      settlesEverything
+        ? `All square! ${from} paid ${to} ${formatMoney(s.amount, currency)}`
+        : `${from} paid ${to} ${formatMoney(s.amount, currency)}`,
+      true,
+    );
+    // The last payment settles the whole group: time for confetti.
+    if (settlesEverything) window.setTimeout(confetti, 250);
   }
 
   return (

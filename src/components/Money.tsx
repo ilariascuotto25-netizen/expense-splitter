@@ -21,6 +21,6 @@ export function Money({ cents, currency, className }: Props) {
 
 /** Money that counts up to its value when it appears or changes. */
 export function AnimatedMoney(props: Props) {
-  const shown = useCountUp(props.cents);
+  const shown = useCountUp(props.cents, 1100);
   return <Money {...props} cents={shown} />;
 }

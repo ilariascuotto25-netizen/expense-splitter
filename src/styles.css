@@ -2560,3 +2560,266 @@ input[type='email'] {
     width: 100%;
   }
 }
+
+/* ==========================================================================
+   Motion, turned up
+   Bigger distances, a gentle spring, and celebrations, while keeping the
+   curves soft so it still feels calm. All of it is switched off by the
+   reduced-motion rule above.
+   ========================================================================== */
+:root {
+  /* A spring with a small overshoot. */
+  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+}
+
+/* Each page glides in when you navigate. */
+.page > * {
+  animation: page-in 560ms var(--ease-out) both;
+}
+
+.page > *:nth-child(2) {
+  animation-delay: 60ms;
+}
+
+.page > *:nth-child(3) {
+  animation-delay: 120ms;
+}
+
+@keyframes page-in {
+  from {
+    opacity: 0;
+    transform: translateY(18px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Lists: further, softer, with a touch of blur that clears as they land. */
+.expense,
+.event-grid__item {
+  animation: rise-in-strong 640ms var(--ease-out) both;
+  animation-delay: calc(120ms + var(--i, 0) * 60ms);
+}
+
+@keyframes rise-in-strong {
+  from {
+    opacity: 0;
+    transform: translateY(22px) scale(0.97);
+    filter: blur(4px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
+}
+
+/* Group summary figures rise and settle with a spring. */
+.summary dd {
+  animation: rise-in-strong 760ms var(--ease-spring) both;
+}
+
+.summary__item + .summary__item dd {
+  animation-delay: 120ms;
+}
+
+/* Group cards lift further, and the type emoji tilts hello. */
+.event-card:hover {
+  transform: translateY(-6px) scale(1.01);
+}
+
+.event-card .type-emoji {
+  transition: transform 420ms var(--ease-spring);
+}
+
+.event-card:hover .type-emoji {
+  transform: rotate(-8deg) scale(1.12);
+}
+
+/* Main buttons rise a little on hover. */
+.btn--primary:not(:disabled):hover {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 20px -10px rgba(22, 22, 26, 0.5);
+}
+
+.btn--primary:not(:disabled):active {
+  transform: scale(0.97);
+  box-shadow: none;
+}
+
+/* People chips pop in. */
+.chip:not(.chip--add) {
+  animation: pop-in 420ms var(--ease-spring) both;
+}
+
+@keyframes pop-in {
+  from {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* Dialogs and toasts arrive on a spring. */
+.dialog[open] {
+  animation: dialog-in-strong 460ms var(--ease-spring);
+}
+
+@keyframes dialog-in-strong {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@media (max-width: 560px) {
+  .dialog[open] {
+    animation: sheet-in 420ms var(--ease-out);
+  }
+}
+
+.toast {
+  animation: toast-in 520ms var(--ease-spring);
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(24px) scale(0.9);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+/* The Settle up badge breathes while there's something to settle. */
+.btn__badge {
+  animation: badge-pulse 2.6s ease-in-out 1s infinite;
+}
+
+@keyframes badge-pulse {
+  0%,
+  60%,
+  100% {
+    box-shadow: 0 0 0 0 rgba(47, 125, 91, 0.55);
+  }
+  80% {
+    box-shadow: 0 0 0 7px rgba(47, 125, 91, 0);
+  }
+}
+
+/* ==========================================================================
+   Celebrations
+   ========================================================================== */
+.celebration-canvas {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+}
+
+/* Mark paid: the row flashes emerald, then slides away and collapses. */
+.settlement--leaving {
+  animation: settlement-out 520ms var(--ease-out) forwards;
+}
+
+.settlement--leaving .settlement__pay {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: var(--accent-text);
+  opacity: 1;
+  animation: paid-pop 360ms var(--ease-spring);
+}
+
+@keyframes paid-pop {
+  0% {
+    transform: scale(0.9);
+  }
+  60% {
+    transform: scale(1.08);
+  }
+  100% {
+    transform: none;
+  }
+}
+
+@keyframes settlement-out {
+  0% {
+    background: transparent;
+  }
+  25% {
+    background: var(--accent-soft);
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    background: var(--accent-soft);
+    transform: translateX(40px);
+    opacity: 0;
+  }
+}
+
+/* All square: the check pops in on a spring, then a ring ripples out. */
+.all-square__check {
+  overflow: visible;
+  animation: check-pop 600ms var(--ease-spring) both;
+}
+
+.all-square__check circle {
+  transform-origin: center;
+  transform-box: fill-box;
+  animation:
+    draw 700ms var(--ease-out) forwards,
+    ring-ripple 1.1s var(--ease-out) 700ms;
+}
+
+@keyframes check-pop {
+  from {
+    opacity: 0;
+    transform: scale(0.4);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+
+@keyframes ring-ripple {
+  0% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scale(1.35);
+    opacity: 0;
+  }
+  51% {
+    transform: scale(1);
+    opacity: 0;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0.35;
+  }
+}
+
+.all-square__big {
+  animation: rise-in-strong 600ms var(--ease-out) 250ms both;
+}
+
+/* The summary flips to "All square" with a pop. */
+.summary dd:not(.summary__value--open) {
+  transition: color 400ms var(--ease);
+}

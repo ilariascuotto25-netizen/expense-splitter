@@ -1,3 +1,5 @@
+import { useState, type MouseEvent } from 'react';
+import { burstFrom, prefersReducedMotion } from '../lib/celebrate';
 import { formatMoney } from '../lib/format';
 import type { Currency, Person, Settlement } from '../lib/types';
 import { Avatar } from './Avatar';
@@ -16,6 +18,23 @@ export function SettleUp({ people, balances, settlements, currency, onSettle }: 
   const byId = new Map(people.map((p) => [p.id, p]));
   const max = Math.max(1, ...[...balances.values()].map(Math.abs));
   const hasActivity = [...balances.values()].some((v) => v !== 0);
+  const [leaving, setLeaving] = useState<string | null>(null);
+
+  // Celebrate first: a spark from the button and the row turning into a check,
+  // then record the payment once the row has slid away.
+  function markPaid(s: Settlement, e: MouseEvent<HTMLButtonElement>) {
+    if (leaving) return;
+    if (prefersReducedMotion()) {
+      onSettle(s);
+      return;
+    }
+    burstFrom(e.currentTarget);
+    setLeaving(`${s.from}-${s.to}`);
+    window.setTimeout(() => {
+      setLeaving(null);
+      onSettle(s);
+    }, 520);
+  }
 
   return (
     <div className="settle-up">
@@ -41,7 +60,10 @@ export function SettleUp({ people, balances, settlements, currency, onSettle }: 
             const to = byId.get(s.to);
             if (!from || !to) return null;
             return (
-              <li key={`${s.from}-${s.to}`} className="settlement">
+              <li
+                key={`${s.from}-${s.to}`}
+                className={`settlement${leaving === `${s.from}-${s.to}` ? ' settlement--leaving' : ''}`}
+              >
                 <div className="settlement__who">
                   <Avatar person={from} />
                   <p>
@@ -55,11 +77,21 @@ export function SettleUp({ people, balances, settlements, currency, onSettle }: 
                   <Money cents={s.amount} currency={currency} className="settlement__amount" />
                   <button
                     type="button"
-                    className="btn btn--outline btn--sm"
-                    onClick={() => onSettle(s)}
+                    className="btn btn--outline btn--sm settlement__pay"
+                    onClick={(e) => markPaid(s, e)}
+                    disabled={leaving !== null}
                     aria-label={`Mark ${from.name}'s payment of ${formatMoney(s.amount, currency)} to ${to.name} as paid`}
                   >
-                    Mark paid
+                    {leaving === `${s.from}-${s.to}` ? (
+                      <>
+                        <svg viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                          <path d="M3 8.5l3.2 3L13 4.5" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+                        </svg>
+                        Paid
+                      </>
+                    ) : (
+                      'Mark paid'
+                    )}
                   </button>
                 </div>
               </li>
