@@ -20,7 +20,9 @@
   --danger-soft: rgba(178, 58, 85, 0.08);
 
   /* Secondary: a soft clay tint for avatars, deliberately low contrast. */
-  --secondary-bg: #f1e6de;
+  --secondary-bg: #efe2d8;
+  --secondary-bg-hi: #f8f0ea;
+  --avatar-highlight: rgba(255, 255, 255, 0.6);
   --secondary-line: #e5d3c7;
   --secondary-text: #8a5a44;
 
@@ -57,7 +59,9 @@ html[data-theme='dark'] {
   --danger-text: #e8899d;
   --danger-soft: rgba(178, 58, 85, 0.18);
 
-  --secondary-bg: #2c221e;
+  --secondary-bg: #2a201c;
+  --secondary-bg-hi: #3a2d27;
+  --avatar-highlight: rgba(255, 255, 255, 0.06);
   --secondary-line: #3d2f29;
   --secondary-text: #d9ae98;
 
@@ -701,7 +705,7 @@ input[aria-invalid='true'] {
 }
 
 .toggle--on .avatar {
-  border: 2px solid var(--accent);
+  box-shadow: none;
   background: var(--accent);
   color: var(--accent-text);
 }
@@ -744,13 +748,18 @@ input[aria-invalid='true'] {
   display: inline-grid;
   place-items: center;
   flex-shrink: 0;
-  border: 1px solid var(--secondary-line);
+  border: 0;
   border-radius: 50%;
-  background: var(--secondary-bg);
+  /* A soft top-lit clay fill with a fine tinted ring, a little gap off the surface. */
+  background: linear-gradient(160deg, var(--secondary-bg-hi) 0%, var(--secondary-bg) 70%);
+  box-shadow:
+    inset 0 0 0 1px var(--secondary-line),
+    inset 0 1px 0 var(--avatar-highlight);
   color: var(--secondary-text);
-  font-size: 0.6875rem;
+  font-family: var(--font-display);
+  font-size: 0.75rem;
   font-weight: 600;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.01em;
   line-height: 1;
   transition:
     background-color var(--speed) var(--ease),
@@ -1028,7 +1037,7 @@ input[aria-invalid='true'] {
 }
 
 .expense--payment .avatar {
-  border: 2px solid var(--accent);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
   color: var(--accent-text);
   background: var(--accent);
 }
@@ -1325,11 +1334,27 @@ a.btn {
 }
 
 .avatar-stack .avatar {
-  border: 2px solid var(--surface);
+  box-shadow:
+    0 0 0 2px var(--surface),
+    inset 0 0 0 1px var(--secondary-line);
+  transition: transform 300ms var(--ease-out);
 }
 
 .avatar-stack .avatar + .avatar {
-  margin-left: -8px;
+  margin-left: -9px;
+}
+
+/* The stack fans out a little on hover. */
+.event-card:hover .avatar-stack .avatar + .avatar {
+  transform: translateX(3px);
+}
+
+.event-card:hover .avatar-stack .avatar:nth-child(3) {
+  transform: translateX(6px);
+}
+
+.event-card:hover .avatar-stack .avatar:nth-child(4) {
+  transform: translateX(9px);
 }
 
 .event-card__status {
