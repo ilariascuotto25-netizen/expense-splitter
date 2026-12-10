@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { validateFeedback, type FeedbackInput } from './feedback';
+import { feedbackRow, validateFeedback, type FeedbackInput } from './feedback';
 
 const valid: FeedbackInput = { name: '', email: '', rating: 4, topic: 'Design', message: 'Love the new look!' };
 
@@ -18,5 +18,17 @@ describe('validateFeedback', () => {
 
   it('checks the email only when one is given', () => {
     expect(validateFeedback({ ...valid, email: 'not-an-email' }).email).toBeDefined();
+  });
+});
+
+describe('feedbackRow', () => {
+  it('trims text and saves blank name and email as empty', () => {
+    expect(feedbackRow({ ...valid, name: '  ', email: '', message: '  Love the new look!  ' })).toEqual({
+      rating: 4,
+      topic: 'Design',
+      message: 'Love the new look!',
+      name: null,
+      email: null,
+    });
   });
 });

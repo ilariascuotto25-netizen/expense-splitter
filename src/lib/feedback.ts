@@ -1,10 +1,4 @@
-/**
- * Feedback is sent to Formspree (https://formspree.io), a free form service, so
- * the app needs no server of its own. Paste your form's endpoint here; it looks
- * like https://formspree.io/f/abcdwxyz. Until it is set, the form explains that
- * feedback isn't connected yet instead of failing silently.
- */
-export const FEEDBACK_ENDPOINT = '';
+import { getSupabase } from './supabase';
 
 export const RATINGS = [
   { value: 1, emoji: '😞', label: 'Frustrating' },
@@ -44,20 +38,20 @@ export function validateFeedback(input: FeedbackInput): FeedbackErrors {
   return errors;
 }
 
-export async function sendFeedback(input: FeedbackInput, endpoint = FEEDBACK_ENDPOINT): Promise<void> {
-  if (!endpoint) throw new Error('not-configured');
-  const rating = RATINGS.find((r) => r.value === input.rating);
-  const res = await fetch(endpoint, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-    body: JSON.stringify({
-      name: input.name.trim() || 'Anonymous',
-      email: input.email.trim() || undefined,
-      rating: rating ? `${input.rating}/5 ${rating.label}` : undefined,
-      topic: input.topic,
-      message: input.message.trim(),
-      _subject: `Splitzy feedback: ${input.topic}`,
-    }),
-  });
-  if (!res.ok) throw new Error(`status-${res.status}`);
+/** The row saved in the Supabase `feedback` table. */
+export function feedbackRow(input: FeedbackInput) {
+  return {
+    rating: input.rating,
+    topic: input.topic,
+    message: input.message.trim(),
+    name: input.name.trim() || null,
+    email: input.email.trim() || null,
+  };
+}
+
+/** Saves the feedback to Supabase; read it in the dashboard's Table Editor. */
+export async function sendFeedback(input: FeedbackInput): Promise<void> {
+  const supabase = await getSupabase();
+  const { error } = await supabase.from('feedback').insert(feedbackRow(input));
+  if (error) throw new Error(error.message);
 }

@@ -49,11 +49,8 @@ export function FeedbackPage() {
       setStatus('sent');
       requestAnimationFrame(() => thanksRef.current?.focus());
     } catch (err) {
-      setFailure(
-        err instanceof Error && err.message === 'not-configured'
-          ? 'Feedback isn’t connected yet, so this message wasn’t sent.'
-          : 'Couldn’t send your feedback. Check your connection and try again.',
-      );
+      console.error('Feedback not sent', err);
+      setFailure('Couldn’t send your feedback. Check your connection and try again.');
       setStatus('error');
     }
   }
