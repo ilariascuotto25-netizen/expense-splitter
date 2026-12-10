@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { getSupabase, SUPABASE_URL } from './supabase';
+import { getSupabase, SUPABASE_URL, supabaseConfigured } from './supabase';
 import type { AppState, SplitEvent } from './types';
 
 export type SyncStatus = 'idle' | 'syncing' | 'saved' | 'error';
@@ -32,10 +32,11 @@ export function diffGroups(saved: Snapshot, events: SplitEvent[]) {
   return { upserts, deletes };
 }
 
-const PROJECT_REF = new URL(SUPABASE_URL).hostname.split('.')[0];
+const PROJECT_REF = supabaseConfigured ? new URL(SUPABASE_URL).hostname.split('.')[0] : '';
 
 /** Only load Supabase on startup if someone is signed in or coming back from a sign-in link. */
 function mightHaveSession(): boolean {
+  if (!supabaseConfigured) return false;
   try {
     return (
       new URLSearchParams(window.location.search).has('code') ||

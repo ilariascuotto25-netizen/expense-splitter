@@ -35,7 +35,13 @@ Two tables, both protected by row-level security:
 - `groups`: one row per group per account (`owner_id`, `id`, `data` as JSON). People can only read and change their own rows.
 - `feedback`: anyone can add a row; nobody can read them through the API (read them in the Supabase dashboard).
 
-The project URL and publishable key live in `src/lib/supabase.ts`. The key is safe to ship in the browser, since the security rules decide what it can do. For sign-in links to work, add the site's addresses under **Authentication → URL Configuration → Redirect URLs** in the Supabase dashboard.
+The app reads the project URL and publishable key from environment variables (find both in Supabase under **Project Settings → API**):
+
+```bash
+cp .env.example .env.local   # then fill in VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY
+```
+
+`.env.local` is ignored by git. For deploys, the same two variables are set in the GitHub repo (**Settings → Secrets and variables → Actions → Variables**) and in the Vercel project (**Settings → Environment Variables**). The publishable key is safe in the browser because row-level security decides what it can do. The service role key bypasses those rules, so it is never used in this app. Without the variables the app still runs; it just has no feedback sending or sign-in. For sign-in links to work, add the site's addresses under **Authentication → URL Configuration → Redirect URLs** in the Supabase dashboard.
 
 ## How the math works
 
