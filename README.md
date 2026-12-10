@@ -1,6 +1,6 @@
 # Splitzy: expense splitter
 
-Add the people in your group, log who paid for what, and see the smallest set of payments that settles everyone up. Like Splitwise or Tricount, but with no account and no backend: your data stays in your browser (localStorage).
+Add the people in your group, log who paid for what, and see the smallest set of payments that settles everyone up. Like Splitwise or Tricount. It works without an account (your data stays in your browser), and you can sign in to save your groups to the cloud and use them on any device.
 
 ## Features
 
@@ -10,6 +10,7 @@ Add the people in your group, log who paid for what, and see the smallest set of
 - **Settle up**: the fewest payments needed to settle a group, with "Mark paid" to record each one
 - Per-person balance bars and a full history, with delete and undo
 - Example trip to try it out
+- **Optional sign-in** with an emailed link (no password): groups are saved to [Supabase](https://supabase.com) and synced across devices
 - **Feedback** form (rating, topic, message, optional name and email) with validation, saved to a [Supabase](https://supabase.com) table
 - Light and dark mode (follows your system until you pick one)
 - Responsive from phone to desktop, keyboard-friendly, honours reduced-motion settings
@@ -26,6 +27,15 @@ npm run build    # build for production into dist/
 ## Deploy
 
 Every push to `main` builds the app and publishes it to GitHub Pages (`.github/workflows/deploy.yml`). In the repo's **Settings → Pages**, set **Source** to **GitHub Actions**.
+
+## Database (Supabase)
+
+Two tables, both protected by row-level security:
+
+- `groups`: one row per group per account (`owner_id`, `id`, `data` as JSON). People can only read and change their own rows.
+- `feedback`: anyone can add a row; nobody can read them through the API (read them in the Supabase dashboard).
+
+The project URL and publishable key live in `src/lib/supabase.ts`. The key is safe to ship in the browser, since the security rules decide what it can do. For sign-in links to work, add the site's addresses under **Authentication → URL Configuration → Redirect URLs** in the Supabase dashboard.
 
 ## How the math works
 

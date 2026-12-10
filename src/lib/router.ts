@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 
-export type Route = { name: 'home' } | { name: 'new' } | { name: 'settle' } | { name: 'feedback' } | { name: 'event'; id: string };
+export type Route = { name: 'home' } | { name: 'new' } | { name: 'settle' } | { name: 'feedback' } | { name: 'account' } | { name: 'event'; id: string };
 
 /** Hash routes work on GitHub Pages without any server configuration. */
 export function parseHash(hash: string): Route {
@@ -8,6 +8,7 @@ export function parseHash(hash: string): Route {
   if (path === '/new') return { name: 'new' };
   if (path === '/settle') return { name: 'settle' };
   if (path === '/feedback') return { name: 'feedback' };
+  if (path === '/account') return { name: 'account' };
   // '/event/' is the older address for groups; keep it working for saved links.
   const match = path.match(/^\/(?:group|event)\/([^/]+)$/);
   if (match) return { name: 'event', id: decodeURIComponent(match[1]) };
@@ -19,6 +20,7 @@ export const routes = {
   new: '#/new',
   settle: '#/settle',
   feedback: '#/feedback',
+  account: '#/account',
   event: (id: string) => `#/group/${encodeURIComponent(id)}`,
 };
 

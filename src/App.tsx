@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { AccountPage } from './components/AccountPage';
 import { EventPage } from './components/EventPage';
 import { FeedbackPage } from './components/FeedbackPage';
 import { HomePage } from './components/HomePage';
@@ -9,6 +10,7 @@ import { createEvent } from './lib/events';
 import { navigate, routes, useRoute } from './lib/router';
 import { sampleEvent } from './lib/sample';
 import { usePersistentState } from './lib/storage';
+import { signOut, useAuth, useCloudSync } from './lib/sync';
 import { useTheme } from './lib/theme';
 import type { AppState, SplitEvent } from './lib/types';
 
@@ -20,6 +22,9 @@ interface Toast {
 export default function App() {
   const [state, setState] = usePersistentState();
   const route = useRoute();
+  const auth = useAuth();
+  const user = auth.session?.user ?? null;
+  const sync = useCloudSync(user?.id ?? null, state, setState);
   const [theme, toggleTheme] = useTheme();
   const [toast, setToast] = useState<Toast | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -71,6 +76,16 @@ export default function App() {
     setToast(null);
   }
 
+  async function handleSignOut() {
+    if (!window.confirm('Sign out? Your groups stay saved in your account and are removed from this browser.')) return;
+    await signOut();
+    auth.setSession(null);
+    setState({ events: [] });
+    setToast(null);
+    navigate(routes.home);
+    notify('Signed out');
+  }
+
   const currentEvent = route.name === 'event' ? state.events.find((e) => e.id === route.id) : undefined;
 
   return (
@@ -94,6 +109,14 @@ export default function App() {
             </span>
           </a>
           <div className="topbar__actions">
+            <a
+              className={`topbar__link topbar__link--account${route.name === 'account' ? ' topbar__link--active' : ''}`}
+              href={routes.account}
+              aria-current={route.name === 'account' ? 'page' : undefined}
+            >
+              {user && <span className={`sync-status--${sync.status} sync-status__dot`} aria-hidden="true" />}
+              {user ? 'Account' : 'Sign in'}
+            </a>
             <a
               className={`topbar__link${route.name === 'feedback' ? ' topbar__link--active' : ''}`}
               href={routes.feedback}
@@ -140,6 +163,16 @@ export default function App() {
         )}
         {route.name === 'settle' && <SettlePage events={state.events} />}
         {route.name === 'feedback' && <FeedbackPage />}
+        {route.name === 'account' && (
+          <AccountPage
+            email={user?.email ?? null}
+            ready={auth.ready}
+            syncStatus={sync.status}
+            groupCount={state.events.length}
+            onRetry={sync.retry}
+            onSignOut={handleSignOut}
+          />
+        )}
         {route.name === 'new' && (
           <NewEventPage onCreate={(input) => addEvent(createEvent(input), `Created “${input.name.trim()}”`)} />
         )}
