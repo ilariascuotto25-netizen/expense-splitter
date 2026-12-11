@@ -2334,6 +2334,7 @@ html[data-theme='dark'] .summary__value--open {
    ========================================================================== */
 .topbar__link {
   padding: 0.4rem 0.75rem;
+  white-space: nowrap;
   border-radius: 999px;
   color: var(--muted);
   font-size: 0.875rem;
@@ -3025,6 +3026,8 @@ input[type='email'] {
 }
 
 .admin-table-wrap {
+  /* Keeps the visually hidden "Actions" headers inside the scroll box. */
+  position: relative;
   overflow-x: auto;
   margin: 0 calc(-1 * clamp(1.25rem, 3vw, 1.75rem));
   padding: 0 clamp(1.25rem, 3vw, 1.75rem);
@@ -3129,4 +3132,19 @@ input[type='email'] {
 
 .admin-form__footer {
   justify-content: flex-end;
+}
+
+/* Narrow phones: logo mark only and tighter links, so Admin, Sign in, Feedback and the theme toggle fit. */
+@media (max-width: 479px) {
+  .brand__name {
+    display: none;
+  }
+
+  .topbar__actions {
+    gap: 0.25rem;
+  }
+
+  .topbar__link {
+    padding: 0.4rem 0.55rem;
+  }
 }

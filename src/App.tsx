@@ -105,11 +105,18 @@ export default function App() {
                 <circle cx="8" cy="13" r="1.6" fill="currentColor" />
               </svg>
             </span>
-            <span>
+            <span className="brand__name">
               Splitzy<span className="brand__dot" aria-hidden="true">.</span>
             </span>
           </a>
           <div className="topbar__actions">
+            <a
+              className={`topbar__link${route.name === 'admin' ? ' topbar__link--active' : ''}`}
+              href={routes.admin}
+              aria-current={route.name === 'admin' ? 'page' : undefined}
+            >
+              Admin
+            </a>
             <a
               className={`topbar__link topbar__link--account${route.name === 'account' ? ' topbar__link--active' : ''}`}
               href={routes.account}
