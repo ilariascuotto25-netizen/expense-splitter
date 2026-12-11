@@ -12,7 +12,7 @@ Add the people in your group, log who paid for what, and see the smallest set of
 - Example trip to try it out
 - **Optional sign-in** with an emailed link (no password): groups are saved to [Supabase](https://supabase.com) and synced across devices
 - **Feedback** form (rating, topic, message, optional name and email) with validation, saved to a [Supabase](https://supabase.com) table
-- **Admin page** for admins only: totals, all feedback, accounts and saved groups
+- **Admin page** (`#/admin`): totals plus create, read, update and delete for all feedback and saved groups
 - Light and dark mode (follows your system until you pick one)
 - Responsive from phone to desktop, keyboard-friendly, honours reduced-motion settings
 
@@ -31,11 +31,13 @@ Every push to `main` builds the app and publishes it to GitHub Pages (`.github/w
 
 ## Database (Supabase)
 
-Three tables, all protected by row-level security (the SQL is in `supabase/migrations/`):
+Tables (the SQL is in `supabase/migrations/`):
 
-- `groups`: one row per group per account (`owner_id`, `id`, `data` as JSON). People can only read and change their own rows.
-- `feedback`: anyone can add a row; only admins can read them.
-- `admins`: the accounts allowed to open the **Admin** page (`#/admin`), a read-only overview of all feedback, accounts and groups. To add an admin, insert their user id here in the Supabase dashboard.
+- `groups`: one row per saved group (`owner_id`, `id`, `data` as JSON). Signed-in people sync their own groups; groups made on the admin page have no owner.
+- `feedback`: everything sent through the feedback form.
+- `admins`: kept for when the admin page needs sign-in again.
+
+**The admin page is open for the course demo.** Anyone with the link to `#/admin` can add, edit and delete feedback and groups, and see feedback emails. Account emails stay private. To lock it again, drop the policies whose names start with "Open admin" (see `supabase/migrations/20261211105947_open_admin_crud.sql`).
 
 The app reads the project URL and publishable key from environment variables (find both in Supabase under **Project Settings → API**):
 

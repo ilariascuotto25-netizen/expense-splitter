@@ -3097,3 +3097,30 @@ input[type='email'] {
   color: inherit;
   text-underline-offset: 2px;
 }
+
+.admin-section__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.admin-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 0.25rem;
+}
+
+.admin-actions__delete {
+  color: var(--danger-text);
+}
+
+.admin-actions__delete:hover {
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+.admin-form__footer {
+  justify-content: flex-end;
+}

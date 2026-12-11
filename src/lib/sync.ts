@@ -125,7 +125,7 @@ export function useCloudSync(
     setStatus('syncing');
     (async () => {
       const supabase = await getSupabase();
-      // Filter by owner: admins may read everyone's groups, but only their own belong in the app.
+      // Filter by owner: the open admin page lets anyone read every group, but only your own belong in the app.
       const { data, error } = await supabase.from('groups').select('data').eq('owner_id', userId);
       if (cancelled) return;
       if (error) {
@@ -135,7 +135,7 @@ export function useCloudSync(
       const remote = (data ?? []).map((row) => row.data as SplitEvent);
       const { merged, toUpload } = mergeGroups(latest.current.events, remote);
       if (toUpload.length > 0) {
-        const { error: upErr } = await supabase.from('groups').upsert(toUpload.map((e) => rowFor(userId, e)));
+        const { error: upErr } = await supabase.from('groups').upsert(toUpload.map((e) => rowFor(userId, e)), UPSERT);
         if (cancelled) return;
         if (upErr) {
           setStatus('error');
@@ -160,7 +160,7 @@ export function useCloudSync(
       setStatus('syncing');
       const supabase = await getSupabase();
       const results = await Promise.all([
-        upserts.length > 0 ? supabase.from('groups').upsert(upserts.map((e) => rowFor(userId, e))) : null,
+        upserts.length > 0 ? supabase.from('groups').upsert(upserts.map((e) => rowFor(userId, e)), UPSERT) : null,
         deletes.length > 0 ? supabase.from('groups').delete().eq('owner_id', userId).in('id', deletes) : null,
       ]);
       if (results.some((r) => r?.error)) {
@@ -180,6 +180,9 @@ export function useCloudSync(
   const retry = () => (saved.current ? setSaveAttempt : setLoadAttempt)((n) => n + 1);
   return { status, retry };
 }
+
+/** A group is identified by its owner plus its id. */
+const UPSERT = { onConflict: 'owner_id,id' };
 
 function rowFor(userId: string, event: SplitEvent) {
   return { owner_id: userId, id: event.id, data: event, updated_at: new Date().toISOString() };

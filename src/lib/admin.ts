@@ -1,6 +1,12 @@
-import { useEffect, useState } from 'react';
+import { createEvent } from './events';
+import { feedbackRow, type FeedbackInput } from './feedback';
 import { getSupabase } from './supabase';
-import type { SplitEvent } from './types';
+import type { Currency, EventType, SplitEvent } from './types';
+
+/*
+ * Data for the admin page. For the course demo the page needs no sign-in, so
+ * the database lets anyone run these (see supabase/migrations/*open_admin_crud.sql).
+ */
 
 export interface FeedbackRow {
   id: number;
@@ -13,64 +19,93 @@ export interface FeedbackRow {
 }
 
 export interface GroupRow {
-  owner_id: string;
+  row_id: string;
+  /** The account that syncs this group, or null for groups made on the admin page. */
+  owner_id: string | null;
   id: string;
   data: SplitEvent;
   updated_at: string;
 }
 
-export interface AccountRow {
-  id: string;
-  email: string | null;
-  created_at: string;
-  last_sign_in_at: string | null;
-}
-
 export interface AdminData {
   feedback: FeedbackRow[];
   groups: GroupRow[];
-  accounts: AccountRow[];
 }
 
-/** Whether the signed-in person is an admin (null while checking). */
-export function useIsAdmin(userId: string | null): boolean | null {
-  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
-  useEffect(() => {
-    if (!userId) {
-      setIsAdmin(false);
-      return;
-    }
-    let cancelled = false;
-    setIsAdmin(null);
-    getSupabase()
-      .then((supabase) => supabase.rpc('is_admin'))
-      .then(({ data, error }) => {
-        if (!cancelled) setIsAdmin(!error && data === true);
-      })
-      .catch(() => !cancelled && setIsAdmin(false));
-    return () => {
-      cancelled = true;
-    };
-  }, [userId]);
-  return isAdmin;
+/** The parts of a group the admin page can edit. People and expenses are edited in the app itself. */
+export interface GroupInput {
+  name: string;
+  type: EventType;
+  currency: Currency;
 }
 
-/** Everything in the database, as an admin is allowed to see it. */
+function check<T extends { error: { message: string } | null }>(result: T): T {
+  if (result.error) throw new Error(result.error.message);
+  return result;
+}
+
+// ---------- Read ----------
+
 export async function loadAdminData(): Promise<AdminData> {
   const supabase = await getSupabase();
-  const [feedback, groups, accounts] = await Promise.all([
+  const [feedback, groups] = await Promise.all([
     supabase.from('feedback').select('*').order('created_at', { ascending: false }),
-    supabase.from('groups').select('owner_id, id, data, updated_at').order('updated_at', { ascending: false }),
-    supabase.rpc('admin_accounts'),
+    supabase.from('groups').select('row_id, owner_id, id, data, updated_at').order('updated_at', { ascending: false }),
   ]);
-  const error = feedback.error ?? groups.error ?? accounts.error;
-  if (error) throw new Error(error.message);
-  return {
-    feedback: (feedback.data ?? []) as FeedbackRow[],
-    groups: (groups.data ?? []) as GroupRow[],
-    accounts: (accounts.data ?? []) as AccountRow[],
-  };
+  check(feedback);
+  check(groups);
+  return { feedback: (feedback.data ?? []) as FeedbackRow[], groups: (groups.data ?? []) as GroupRow[] };
 }
+
+// ---------- Feedback: create, update, delete ----------
+
+export async function createFeedback(input: FeedbackInput): Promise<void> {
+  check(await (await getSupabase()).from('feedback').insert(feedbackRow(input)));
+}
+
+export async function updateFeedback(id: number, input: FeedbackInput): Promise<void> {
+  check(await (await getSupabase()).from('feedback').update(feedbackRow(input)).eq('id', id));
+}
+
+export async function deleteFeedback(id: number): Promise<void> {
+  check(await (await getSupabase()).from('feedback').delete().eq('id', id));
+}
+
+// ---------- Groups: create, update, delete ----------
+
+/** Split "Ana, Ben,  Cleo" into ["Ana", "Ben", "Cleo"]. */
+export function parsePeople(text: string): string[] {
+  return text
+    .split(',')
+    .map((name) => name.trim())
+    .filter(Boolean);
+}
+
+export async function createGroup(input: GroupInput, people: string[]): Promise<void> {
+  const group = createEvent({ ...input, people });
+  check(await (await getSupabase()).from('groups').insert({ owner_id: null, id: group.id, data: group }));
+}
+
+/** Change a group's name, type or currency, keeping its people and expenses. */
+export function applyGroupEdit(group: SplitEvent, input: GroupInput): SplitEvent {
+  return { ...group, name: input.name.trim(), type: input.type, currency: input.currency };
+}
+
+export async function updateGroup(row: GroupRow, input: GroupInput): Promise<void> {
+  const data = applyGroupEdit(row.data, input);
+  check(
+    await (await getSupabase())
+      .from('groups')
+      .update({ data, updated_at: new Date().toISOString() })
+      .eq('row_id', row.row_id),
+  );
+}
+
+export async function deleteGroup(row: GroupRow): Promise<void> {
+  check(await (await getSupabase()).from('groups').delete().eq('row_id', row.row_id));
+}
+
+// ---------- Summaries ----------
 
 /** Money spent in a group, leaving out settle-up payments. */
 export function groupSpent(group: SplitEvent): number {
@@ -78,20 +113,12 @@ export function groupSpent(group: SplitEvent): number {
 }
 
 /** Headline numbers for the top of the admin page. */
-export function summarize({ feedback, groups, accounts }: AdminData) {
+export function summarize({ feedback, groups }: AdminData) {
   const ratings = feedback.map((f) => f.rating);
   return {
-    accounts: accounts.length,
     groups: groups.length,
     expenses: groups.reduce((n, g) => n + g.data.expenses.filter((e) => e.kind !== 'payment').length, 0),
     feedback: feedback.length,
     averageRating: ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10 : null,
   };
-}
-
-/** Number of groups each account has, keyed by account id. */
-export function groupsPerAccount(groups: GroupRow[]): Map<string, number> {
-  const counts = new Map<string, number>();
-  for (const g of groups) counts.set(g.owner_id, (counts.get(g.owner_id) ?? 0) + 1);
-  return counts;
 }

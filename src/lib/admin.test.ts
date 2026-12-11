@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { groupSpent, groupsPerAccount, summarize, type AdminData, type GroupRow } from './admin';
+import { applyGroupEdit, groupSpent, parsePeople, summarize, type AdminData, type GroupRow } from './admin';
 import type { SplitEvent } from './types';
 
 const trip: SplitEvent = {
@@ -7,7 +7,7 @@ const trip: SplitEvent = {
   name: 'Trip',
   type: 'trip',
   currency: 'EUR',
-  people: [],
+  people: [{ id: 'a', name: 'Ana', color: '#000' }],
   createdAt: '2026-01-01T00:00:00.000Z',
   expenses: [
     { id: 'e1', description: 'Cabin', amount: 10000, paidBy: 'a', splitAmong: ['a', 'b'], date: '2026-01-01' },
@@ -16,7 +16,13 @@ const trip: SplitEvent = {
   ],
 };
 
-const row = (owner: string, id: string): GroupRow => ({ owner_id: owner, id, data: { ...trip, id }, updated_at: '' });
+const row = (id: string, owner: string | null = 'u1'): GroupRow => ({
+  row_id: `r-${id}`,
+  owner_id: owner,
+  id,
+  data: { ...trip, id },
+  updated_at: '',
+});
 
 describe('admin helpers', () => {
   it('counts money spent without settle-up payments', () => {
@@ -25,20 +31,25 @@ describe('admin helpers', () => {
 
   it('summarizes the database', () => {
     const data: AdminData = {
-      accounts: [{ id: 'u1', email: 'a@test.invalid', created_at: '', last_sign_in_at: null }],
-      groups: [row('u1', 'g1'), row('u1', 'g2')],
+      groups: [row('g1'), row('g2', null)],
       feedback: [
         { id: 1, created_at: '', rating: 5, topic: 'Design', message: 'Lovely app', name: null, email: null },
         { id: 2, created_at: '', rating: 4, topic: 'Other', message: 'Pretty good', name: null, email: null },
       ],
     };
-    expect(summarize(data)).toEqual({ accounts: 1, groups: 2, expenses: 4, feedback: 2, averageRating: 4.5 });
-    expect(summarize({ accounts: [], groups: [], feedback: [] }).averageRating).toBeNull();
+    expect(summarize(data)).toEqual({ groups: 2, expenses: 4, feedback: 2, averageRating: 4.5 });
+    expect(summarize({ groups: [], feedback: [] }).averageRating).toBeNull();
   });
 
-  it('counts groups per account', () => {
-    const counts = groupsPerAccount([row('u1', 'a'), row('u2', 'b'), row('u1', 'c')]);
-    expect(counts.get('u1')).toBe(2);
-    expect(counts.get('u2')).toBe(1);
+  it('reads a comma-separated list of people', () => {
+    expect(parsePeople(' Ana, Ben,,  Cleo ,')).toEqual(['Ana', 'Ben', 'Cleo']);
+    expect(parsePeople('   ')).toEqual([]);
+  });
+
+  it('edits name, type and currency but keeps people and expenses', () => {
+    const edited = applyGroupEdit(trip, { name: '  Lisbon ', type: 'dinner', currency: 'GBP' });
+    expect(edited).toMatchObject({ name: 'Lisbon', type: 'dinner', currency: 'GBP', id: 'g1' });
+    expect(edited.people).toBe(trip.people);
+    expect(edited.expenses).toBe(trip.expenses);
   });
 });
