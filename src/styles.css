@@ -2947,3 +2947,153 @@ input[type='email'] {
   width: 7px;
   height: 7px;
 }
+
+/* ---------- Admin ---------- */
+
+.admin-page {
+  display: grid;
+  gap: clamp(1rem, 3vw, 1.5rem);
+}
+
+.admin-page .page-header {
+  margin-bottom: 0;
+}
+
+.admin-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.admin-header .spinner,
+.admin-loading .spinner {
+  display: inline-block;
+  vertical-align: -2px;
+}
+
+.admin-stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 0.75rem;
+  margin: 0;
+}
+
+.admin-stat {
+  padding: 1rem 1.15rem;
+}
+
+.admin-stat dt {
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.admin-stat dd {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 5vw, 2.25rem);
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.admin-section {
+  display: grid;
+  gap: 1rem;
+  min-width: 0;
+}
+
+.admin-section__title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
+.admin-table-wrap {
+  overflow-x: auto;
+  margin: 0 calc(-1 * clamp(1.25rem, 3vw, 1.75rem));
+  padding: 0 clamp(1.25rem, 3vw, 1.75rem);
+  border-radius: var(--radius-sm);
+}
+
+.admin-table-wrap:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.admin-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.admin-table th {
+  padding: 0 0.75rem 0.6rem 0;
+  border-bottom: 1px solid var(--line-strong);
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-align: left;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.admin-table td {
+  padding: 0.75rem 0.75rem 0.75rem 0;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.admin-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.admin-table th:last-child,
+.admin-table td:last-child {
+  padding-right: 0;
+}
+
+.admin-table__num {
+  text-align: right !important;
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-table__nowrap {
+  white-space: nowrap;
+}
+
+.admin-table__message {
+  min-width: 16rem;
+  max-width: 32rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.admin-table__group {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-weight: 500;
+}
+
+.admin-table__sub {
+  display: block;
+  color: var(--muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.admin-table a {
+  color: inherit;
+  text-underline-offset: 2px;
+}

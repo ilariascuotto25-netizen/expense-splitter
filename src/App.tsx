@@ -1,11 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccountPage } from './components/AccountPage';
+import { AdminPage } from './components/AdminPage';
 import { EventPage } from './components/EventPage';
 import { FeedbackPage } from './components/FeedbackPage';
 import { HomePage } from './components/HomePage';
 import { NewEventPage } from './components/NewEventPage';
 import { SettlePage } from './components/SettlePage';
 import { ToastRegion } from './components/ToastRegion';
+import { useIsAdmin } from './lib/admin';
 import { createEvent } from './lib/events';
 import { navigate, routes, useRoute } from './lib/router';
 import { sampleEvent } from './lib/sample';
@@ -25,6 +27,7 @@ export default function App() {
   const auth = useAuth();
   const user = auth.session?.user ?? null;
   const sync = useCloudSync(user?.id ?? null, state, setState);
+  const isAdmin = useIsAdmin(user?.id ?? null);
   const [theme, toggleTheme] = useTheme();
   const [toast, setToast] = useState<Toast | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -109,6 +112,15 @@ export default function App() {
             </span>
           </a>
           <div className="topbar__actions">
+            {isAdmin && (
+              <a
+                className={`topbar__link${route.name === 'admin' ? ' topbar__link--active' : ''}`}
+                href={routes.admin}
+                aria-current={route.name === 'admin' ? 'page' : undefined}
+              >
+                Admin
+              </a>
+            )}
             <a
               className={`topbar__link topbar__link--account${route.name === 'account' ? ' topbar__link--active' : ''}`}
               href={routes.account}
@@ -163,6 +175,7 @@ export default function App() {
         )}
         {route.name === 'settle' && <SettlePage events={state.events} />}
         {route.name === 'feedback' && <FeedbackPage />}
+        {route.name === 'admin' && <AdminPage signedIn={Boolean(user)} isAdmin={auth.ready ? isAdmin : null} />}
         {route.name === 'account' && (
           <AccountPage
             email={user?.email ?? null}

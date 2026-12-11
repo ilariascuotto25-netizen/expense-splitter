@@ -125,7 +125,8 @@ export function useCloudSync(
     setStatus('syncing');
     (async () => {
       const supabase = await getSupabase();
-      const { data, error } = await supabase.from('groups').select('data');
+      // Filter by owner: admins may read everyone's groups, but only their own belong in the app.
+      const { data, error } = await supabase.from('groups').select('data').eq('owner_id', userId);
       if (cancelled) return;
       if (error) {
         setStatus('error');
@@ -160,7 +161,7 @@ export function useCloudSync(
       const supabase = await getSupabase();
       const results = await Promise.all([
         upserts.length > 0 ? supabase.from('groups').upsert(upserts.map((e) => rowFor(userId, e))) : null,
-        deletes.length > 0 ? supabase.from('groups').delete().in('id', deletes) : null,
+        deletes.length > 0 ? supabase.from('groups').delete().eq('owner_id', userId).in('id', deletes) : null,
       ]);
       if (results.some((r) => r?.error)) {
         setStatus('error');
