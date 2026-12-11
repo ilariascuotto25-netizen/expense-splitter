@@ -122,3 +122,65 @@ export function summarize({ feedback, groups }: AdminData) {
     averageRating: ratings.length ? Math.round((ratings.reduce((a, b) => a + b, 0) / ratings.length) * 10) / 10 : null,
   };
 }
+
+// ---------- Search and filters ----------
+
+/** Lower-case and drop accents, so "cafe" finds "Café". */
+export function normalize(text: string): string {
+  return text
+    .normalize('NFD')
+    .replace(/[̀-ͯ]/g, '')
+    .toLowerCase()
+    .trim();
+}
+
+/** True when every word of the query appears somewhere in the given fields. */
+function matches(query: string, fields: (string | null | undefined)[]): boolean {
+  const words = normalize(query).split(/\s+/).filter(Boolean);
+  if (words.length === 0) return true;
+  const haystack = normalize(fields.filter(Boolean).join(' '));
+  return words.every((w) => haystack.includes(w));
+}
+
+export interface FeedbackFilter {
+  query: string;
+  rating: number | 'all';
+  topic: string;
+}
+
+export const ALL_FEEDBACK: FeedbackFilter = { query: '', rating: 'all', topic: 'all' };
+
+/** Search message, name, email and topic; narrow by rating and topic. */
+export function filterFeedback(rows: FeedbackRow[], f: FeedbackFilter): FeedbackRow[] {
+  return rows.filter(
+    (r) =>
+      (f.rating === 'all' || r.rating === f.rating) &&
+      (f.topic === 'all' || r.topic === f.topic) &&
+      matches(f.query, [r.message, r.name, r.email, r.topic]),
+  );
+}
+
+export interface GroupFilter {
+  query: string;
+  type: EventType | 'all';
+  currency: Currency | 'all';
+  savedBy: 'all' | 'user' | 'admin';
+}
+
+export const ALL_GROUPS: GroupFilter = { query: '', type: 'all', currency: 'all', savedBy: 'all' };
+
+/** Search group names, people and expense descriptions; narrow by type, currency and who saved it. */
+export function filterGroups(rows: GroupRow[], f: GroupFilter): GroupRow[] {
+  return rows.filter(
+    (r) =>
+      (f.type === 'all' || r.data.type === f.type) &&
+      (f.currency === 'all' || r.data.currency === f.currency) &&
+      (f.savedBy === 'all' || (f.savedBy === 'user') === Boolean(r.owner_id)) &&
+      matches(f.query, [r.data.name, ...r.data.people.map((p) => p.name), ...r.data.expenses.map((e) => e.description)]),
+  );
+}
+
+/** True when a filter differs from showing everything. */
+export function isFiltering<T extends object>(filter: T, all: T): boolean {
+  return (Object.keys(all) as (keyof T)[]).some((k) => filter[k] !== all[k]);
+}

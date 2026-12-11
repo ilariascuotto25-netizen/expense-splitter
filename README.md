@@ -12,7 +12,7 @@ Add the people in your group, log who paid for what, and see the smallest set of
 - Example trip to try it out
 - **Optional sign-in** with an emailed link (no password): groups are saved to [Supabase](https://supabase.com) and synced across devices
 - **Feedback** form (rating, topic, message, optional name and email) with validation, saved to a [Supabase](https://supabase.com) table
-- **Admin page** (`#/admin`): totals plus create, read, update and delete for all feedback and saved groups
+- **Admin page** (`#/admin`): totals plus create, read, update and delete for all feedback and saved groups, with search and filters
 - Light and dark mode (follows your system until you pick one)
 - Responsive from phone to desktop, keyboard-friendly, honours reduced-motion settings
 

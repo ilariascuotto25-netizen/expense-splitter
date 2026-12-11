@@ -1,17 +1,24 @@
 import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import {
+  ALL_FEEDBACK,
+  ALL_GROUPS,
   createFeedback,
   createGroup,
   deleteFeedback,
   deleteGroup,
+  filterFeedback,
+  filterGroups,
   groupSpent,
+  isFiltering,
   loadAdminData,
   parsePeople,
   summarize,
   updateFeedback,
   updateGroup,
   type AdminData,
+  type FeedbackFilter,
   type FeedbackRow,
+  type GroupFilter,
   type GroupInput,
   type GroupRow,
 } from '../lib/admin';
@@ -40,6 +47,8 @@ export function AdminPage({ onNotify }: Props) {
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
   const [editing, setEditing] = useState<Editing>(null);
+  const [feedbackFilter, setFeedbackFilter] = useState<FeedbackFilter>(ALL_FEEDBACK);
+  const [groupFilter, setGroupFilter] = useState<GroupFilter>(ALL_GROUPS);
 
   const load = useCallback(async () => {
     setLoading(true);
@@ -59,6 +68,13 @@ export function AdminPage({ onNotify }: Props) {
   }, [load]);
 
   const stats = useMemo(() => (data ? summarize(data) : null), [data]);
+  const feedback = useMemo(() => filterFeedback(data?.feedback ?? [], feedbackFilter), [data, feedbackFilter]);
+  const groups = useMemo(() => filterGroups(data?.groups ?? [], groupFilter), [data, groupFilter]);
+  // Topics in the filter: the form's topics plus any older ones found in the data.
+  const topics = useMemo(
+    () => [...new Set<string>([...TOPICS, ...(data?.feedback.map((f) => f.topic) ?? [])])],
+    [data],
+  );
 
   /** Run a change, then reload so the tables show what's really in the database. */
   async function run(action: () => Promise<void>, done: string) {
@@ -120,8 +136,39 @@ export function AdminPage({ onNotify }: Props) {
         <>
           <AdminSection
             title="Feedback"
-            count={data.feedback.length}
+            total={data.feedback.length}
+            shown={feedback.length}
             empty="No feedback yet."
+            filtering={isFiltering(feedbackFilter, ALL_FEEDBACK)}
+            onClear={() => setFeedbackFilter(ALL_FEEDBACK)}
+            filters={
+              <>
+                <SearchField
+                  id="feedback-search"
+                  label="Search feedback"
+                  placeholder="Search messages, names, emails…"
+                  value={feedbackFilter.query}
+                  onChange={(query) => setFeedbackFilter((f) => ({ ...f, query }))}
+                />
+                <FilterSelect
+                  id="feedback-rating"
+                  label="Rating"
+                  value={String(feedbackFilter.rating)}
+                  onChange={(v) => setFeedbackFilter((f) => ({ ...f, rating: v === 'all' ? 'all' : Number(v) }))}
+                  options={[
+                    { value: 'all', label: 'All ratings' },
+                    ...[...RATINGS].reverse().map((r) => ({ value: String(r.value), label: `${r.emoji} ${r.value}/5 ${r.label}` })),
+                  ]}
+                />
+                <FilterSelect
+                  id="feedback-topic"
+                  label="Topic"
+                  value={feedbackFilter.topic}
+                  onChange={(topic) => setFeedbackFilter((f) => ({ ...f, topic }))}
+                  options={[{ value: 'all', label: 'All topics' }, ...topics.map((t) => ({ value: t, label: t }))]}
+                />
+              </>
+            }
             action={
               <button type="button" className="btn btn--primary btn--sm" onClick={() => setEditing({ kind: 'feedback', row: null })}>
                 Add feedback
@@ -141,7 +188,7 @@ export function AdminPage({ onNotify }: Props) {
               </tr>
             </thead>
             <tbody>
-              {data.feedback.map((f) => {
+              {feedback.map((f) => {
                 const rating = RATINGS.find((r) => r.value === f.rating);
                 const who = f.name ?? 'Anonymous';
                 return (
@@ -177,8 +224,53 @@ export function AdminPage({ onNotify }: Props) {
 
           <AdminSection
             title="Groups"
-            count={data.groups.length}
+            total={data.groups.length}
+            shown={groups.length}
             empty="No groups saved yet."
+            filtering={isFiltering(groupFilter, ALL_GROUPS)}
+            onClear={() => setGroupFilter(ALL_GROUPS)}
+            filters={
+              <>
+                <SearchField
+                  id="group-search"
+                  label="Search groups"
+                  placeholder="Search names, people, expenses…"
+                  value={groupFilter.query}
+                  onChange={(query) => setGroupFilter((f) => ({ ...f, query }))}
+                />
+                <FilterSelect
+                  id="group-type"
+                  label="Type"
+                  value={groupFilter.type}
+                  onChange={(v) => setGroupFilter((f) => ({ ...f, type: v as GroupFilter['type'] }))}
+                  options={[
+                    { value: 'all', label: 'All types' },
+                    ...EVENT_TYPES.map((t) => ({ value: t.value, label: `${t.emoji} ${t.label}` })),
+                  ]}
+                />
+                <FilterSelect
+                  id="group-currency"
+                  label="Currency"
+                  value={groupFilter.currency}
+                  onChange={(v) => setGroupFilter((f) => ({ ...f, currency: v as GroupFilter['currency'] }))}
+                  options={[
+                    { value: 'all', label: 'All currencies' },
+                    ...CURRENCIES.map((c) => ({ value: c.code, label: `${c.symbol} ${c.code}` })),
+                  ]}
+                />
+                <FilterSelect
+                  id="group-saved-by"
+                  label="Saved by"
+                  value={groupFilter.savedBy}
+                  onChange={(v) => setGroupFilter((f) => ({ ...f, savedBy: v as GroupFilter['savedBy'] }))}
+                  options={[
+                    { value: 'all', label: 'Saved by anyone' },
+                    { value: 'user', label: 'A signed-in user' },
+                    { value: 'admin', label: 'Admin page' },
+                  ]}
+                />
+              </>
+            }
             action={
               <button type="button" className="btn btn--primary btn--sm" onClick={() => setEditing({ kind: 'group', row: null })}>
                 New group
@@ -205,7 +297,7 @@ export function AdminPage({ onNotify }: Props) {
               </tr>
             </thead>
             <tbody>
-              {data.groups.map((g) => (
+              {groups.map((g) => (
                 <tr key={g.row_id}>
                   <td>
                     <span className="admin-table__group">
@@ -309,14 +401,22 @@ function RowActions({ label, onEdit, onDelete }: { label: string; onEdit: () => 
 
 function AdminSection({
   title,
-  count,
+  total,
+  shown,
   empty,
+  filtering,
+  onClear,
+  filters,
   action,
   children,
 }: {
   title: string;
-  count: number;
+  total: number;
+  shown: number;
   empty: string;
+  filtering: boolean;
+  onClear: () => void;
+  filters: ReactNode;
   action: ReactNode;
   children: ReactNode;
 }) {
@@ -325,19 +425,109 @@ function AdminSection({
     <section className="card admin-section" aria-labelledby={id}>
       <div className="admin-section__head">
         <h2 id={id} className="admin-section__title">
-          {title} <span className="pill">{count}</span>
+          {title} <span className="pill">{filtering ? `${shown} of ${total}` : total}</span>
         </h2>
         {action}
       </div>
-      {count === 0 ? (
+      {total === 0 ? (
         <p className="muted">{empty}</p>
       ) : (
-        // Focusable so keyboard users can scroll wide tables sideways.
-        <div className="admin-table-wrap" role="region" aria-label={`${title} table, scrolls sideways`} tabIndex={0}>
-          <table className="admin-table">{children}</table>
-        </div>
+        <>
+          <div className="admin-filters" role="search" aria-label={`Search and filter ${title.toLowerCase()}`}>
+            {filters}
+            {filtering && shown > 0 && (
+              <button type="button" className="btn btn--ghost btn--sm admin-filters__clear" onClick={onClear}>
+                Clear filters
+              </button>
+            )}
+          </div>
+          <p className="visually-hidden" role="status">
+            {filtering ? `Showing ${shown} of ${total} ${title.toLowerCase()}` : ''}
+          </p>
+          {shown === 0 ? (
+            <div className="admin-no-matches">
+              <p className="muted">Nothing matches these filters.</p>
+              <button type="button" className="btn btn--outline btn--sm" onClick={onClear}>
+                Clear filters
+              </button>
+            </div>
+          ) : (
+            // Focusable so keyboard users can scroll wide tables sideways.
+            <div className="admin-table-wrap" role="region" aria-label={`${title} table, scrolls sideways`} tabIndex={0}>
+              <table className="admin-table">{children}</table>
+            </div>
+          )}
+        </>
       )}
     </section>
+  );
+}
+
+function SearchField({
+  id,
+  label,
+  placeholder,
+  value,
+  onChange,
+}: {
+  id: string;
+  label: string;
+  placeholder: string;
+  value: string;
+  onChange: (value: string) => void;
+}) {
+  return (
+    <div className="admin-filters__search">
+      <label htmlFor={id} className="visually-hidden">
+        {label}
+      </label>
+      <svg viewBox="0 0 16 16" width="15" height="15" aria-hidden="true">
+        <circle cx="7" cy="7" r="4.75" fill="none" stroke="currentColor" strokeWidth="1.6" />
+        <path d="M10.5 10.5l3 3" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" />
+      </svg>
+      <input
+        id={id}
+        type="search"
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Escape' && value) {
+            e.preventDefault();
+            onChange('');
+          }
+        }}
+      />
+    </div>
+  );
+}
+
+function FilterSelect({
+  id,
+  label,
+  value,
+  onChange,
+  options,
+}: {
+  id: string;
+  label: string;
+  value: string;
+  onChange: (value: string) => void;
+  options: { value: string; label: string }[];
+}) {
+  return (
+    <div className="admin-filters__select">
+      <label htmlFor={id} className="visually-hidden">
+        {label}
+      </label>
+      <select id={id} value={value} onChange={(e) => onChange(e.target.value)} className={value === 'all' ? '' : 'is-active'}>
+        {options.map((o) => (
+          <option key={o.value} value={o.value}>
+            {o.label}
+          </option>
+        ))}
+      </select>
+    </div>
   );
 }
 

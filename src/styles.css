@@ -549,6 +549,7 @@ button {
    Forms
    ========================================================================== */
 input[type='text'],
+input[type='search'],
 input[type='date'],
 select {
   width: 100%;
@@ -3146,5 +3147,73 @@ input[type='email'] {
 
   .topbar__link {
     padding: 0.4rem 0.55rem;
+  }
+}
+
+/* Admin: search and filters */
+.admin-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.admin-filters__search {
+  position: relative;
+  flex: 1 1 16rem;
+  min-width: 0;
+}
+
+.admin-filters__search svg {
+  position: absolute;
+  top: 50%;
+  left: 0.85rem;
+  color: var(--muted);
+  transform: translateY(-50%);
+  pointer-events: none;
+}
+
+.admin-filters__search input {
+  width: 100%;
+  padding-left: 2.35rem;
+  appearance: none;
+}
+
+.admin-filters__select {
+  flex: 0 1 auto;
+  min-width: 0;
+}
+
+.admin-filters__select select {
+  max-width: 100%;
+}
+
+/* A filter that's narrowing the list gets the accent outline. */
+.admin-filters__select select.is-active {
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.admin-filters__clear {
+  margin-left: auto;
+}
+
+.admin-no-matches {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.25rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+@media (max-width: 559px) {
+  .admin-filters__select {
+    flex: 1 1 calc(50% - 0.25rem);
+  }
+
+  .admin-filters__select select {
+    width: 100%;
   }
 }

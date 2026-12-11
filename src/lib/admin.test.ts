@@ -1,5 +1,17 @@
 import { describe, expect, it } from 'vitest';
-import { applyGroupEdit, groupSpent, parsePeople, summarize, type AdminData, type GroupRow } from './admin';
+import {
+  ALL_FEEDBACK,
+  ALL_GROUPS,
+  applyGroupEdit,
+  filterFeedback,
+  filterGroups,
+  groupSpent,
+  isFiltering,
+  parsePeople,
+  summarize,
+  type AdminData,
+  type GroupRow,
+} from './admin';
 import type { SplitEvent } from './types';
 
 const trip: SplitEvent = {
@@ -51,5 +63,42 @@ describe('admin helpers', () => {
     expect(edited).toMatchObject({ name: 'Lisbon', type: 'dinner', currency: 'GBP', id: 'g1' });
     expect(edited.people).toBe(trip.people);
     expect(edited.expenses).toBe(trip.expenses);
+  });
+});
+
+describe('search and filters', () => {
+  const fb = [
+    { id: 1, created_at: '', rating: 5, topic: 'Design', message: 'Love the café colours', name: 'Sam', email: 'sam@example.com' },
+    { id: 2, created_at: '', rating: 2, topic: 'Something’s broken', message: 'Settle up button froze', name: null, email: null },
+    { id: 3, created_at: '', rating: 5, topic: 'Idea for a feature', message: 'Split by percentage please', name: 'Alex', email: null },
+  ];
+
+  it('finds feedback by any word, ignoring case and accents', () => {
+    expect(filterFeedback(fb, { ...ALL_FEEDBACK, query: 'CAFE' }).map((r) => r.id)).toEqual([1]);
+    expect(filterFeedback(fb, { ...ALL_FEEDBACK, query: 'sam love' }).map((r) => r.id)).toEqual([1]);
+    expect(filterFeedback(fb, { ...ALL_FEEDBACK, query: 'example.com' }).map((r) => r.id)).toEqual([1]);
+    expect(filterFeedback(fb, ALL_FEEDBACK)).toHaveLength(3);
+  });
+
+  it('narrows feedback by rating and topic', () => {
+    expect(filterFeedback(fb, { ...ALL_FEEDBACK, rating: 5 }).map((r) => r.id)).toEqual([1, 3]);
+    expect(filterFeedback(fb, { ...ALL_FEEDBACK, rating: 5, topic: 'Design' }).map((r) => r.id)).toEqual([1]);
+    expect(filterFeedback(fb, { ...ALL_FEEDBACK, rating: 2, query: 'percentage' })).toEqual([]);
+  });
+
+  it('finds groups by name, people or expense, and narrows by type, currency and who saved them', () => {
+    const groups = [row('g1'), { ...row('g2', null), data: { ...trip, id: 'g2', name: 'Flat', type: 'household' as const, currency: 'GBP' as const } }];
+    expect(filterGroups(groups, { ...ALL_GROUPS, query: 'ana' })).toHaveLength(2);
+    expect(filterGroups(groups, { ...ALL_GROUPS, query: 'cabin' })).toHaveLength(2);
+    expect(filterGroups(groups, { ...ALL_GROUPS, query: 'flat' }).map((g) => g.id)).toEqual(['g2']);
+    expect(filterGroups(groups, { ...ALL_GROUPS, type: 'trip' }).map((g) => g.id)).toEqual(['g1']);
+    expect(filterGroups(groups, { ...ALL_GROUPS, currency: 'GBP' }).map((g) => g.id)).toEqual(['g2']);
+    expect(filterGroups(groups, { ...ALL_GROUPS, savedBy: 'admin' }).map((g) => g.id)).toEqual(['g2']);
+    expect(filterGroups(groups, { ...ALL_GROUPS, savedBy: 'user' }).map((g) => g.id)).toEqual(['g1']);
+  });
+
+  it('knows when a filter is active', () => {
+    expect(isFiltering(ALL_GROUPS, ALL_GROUPS)).toBe(false);
+    expect(isFiltering({ ...ALL_GROUPS, type: 'trip' }, ALL_GROUPS)).toBe(true);
   });
 });
