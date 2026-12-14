@@ -10,6 +10,7 @@ import { SettlePage } from './components/SettlePage';
 import { ToastRegion } from './components/ToastRegion';
 import { createEvent } from './lib/events';
 import { navigate, routes, useRoute } from './lib/router';
+import { useIsAdmin } from './lib/admin';
 import { profileOf } from './lib/profile';
 import { sampleEvent } from './lib/sample';
 import { usePersistentState } from './lib/storage';
@@ -28,6 +29,7 @@ export default function App() {
   const auth = useAuth();
   const user = auth.session?.user ?? null;
   const profile = profileOf(user);
+  const isAdmin = useIsAdmin(user?.id ?? null, auth.ready);
   const sync = useCloudSync(user?.id ?? null, state, setState);
   const [theme, toggleTheme] = useTheme();
   const [toast, setToast] = useState<Toast | null>(null);
@@ -179,10 +181,11 @@ export default function App() {
         )}
         {route.name === 'settle' && <SettlePage events={state.events} />}
         {route.name === 'feedback' && <FeedbackPage />}
-        {route.name === 'admin' && <AdminPage onNotify={(m) => notify(m)} />}
+        {route.name === 'admin' && <AdminPage onNotify={(m) => notify(m)} signedIn={Boolean(user)} isAdmin={isAdmin} />}
         {route.name === 'account' && (
           <AccountPage
             profile={profile}
+            isAdmin={isAdmin === true}
             ready={auth.ready}
             syncStatus={sync.status}
             groupCount={state.events.length}

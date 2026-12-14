@@ -8,6 +8,7 @@ const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface Props {
   profile: Profile | null;
+  isAdmin: boolean;
   ready: boolean;
   syncStatus: SyncStatus;
   groupCount: number;
@@ -22,7 +23,7 @@ const STATUS_TEXT: Record<SyncStatus, string> = {
   error: 'Couldn’t reach the cloud. Your changes are kept in this browser.',
 };
 
-export function AccountPage({ profile, ready, syncStatus, groupCount, onRetry, onSignOut }: Props) {
+export function AccountPage({ profile, isAdmin, ready, syncStatus, groupCount, onRetry, onSignOut }: Props) {
   return (
     <div className="account-page">
       <header className="page-header">
@@ -48,7 +49,9 @@ export function AccountPage({ profile, ready, syncStatus, groupCount, onRetry, o
           <div className="account-who">
             <UserAvatar profile={profile} size="lg" />
             <div className="account-who__text">
-              <p className="account-card__label">Signed in as</p>
+              <p className="account-card__label">
+                Signed in as{isAdmin && <span className="pill pill--admin">Admin</span>}
+              </p>
               <p id="account-who" className="account-card__email">
                 {profile.name ?? profile.email}
               </p>

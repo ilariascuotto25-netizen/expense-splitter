@@ -2,12 +2,16 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent, type ReactNo
 import {
   ALL_FEEDBACK,
   ALL_GROUPS,
+  ALL_USERS,
   createFeedback,
   createGroup,
   deleteFeedback,
   deleteGroup,
   filterFeedback,
   filterGroups,
+  filterUsers,
+  groupsPerUser,
+  loadUsers,
   groupSpent,
   isFiltering,
   loadAdminData,
@@ -21,16 +25,23 @@ import {
   type GroupFilter,
   type GroupInput,
   type GroupRow,
+  type UserFilter,
+  type UserRow,
 } from '../lib/admin';
 import { EVENT_TYPES, eventTypeLabel } from '../lib/events';
 import { MESSAGE_MAX, RATINGS, TOPICS, validateFeedback, type FeedbackErrors, type FeedbackInput } from '../lib/feedback';
 import { CURRENCIES } from '../lib/format';
+import { routes } from '../lib/router';
 import { Dialog } from './Dialog';
 import { Money } from './Money';
 import { TypeEmoji } from './TypeEmoji';
+import { UserAvatar } from './UserAvatar';
 
 interface Props {
   onNotify: (message: string) => void;
+  signedIn: boolean;
+  /** null while checking. */
+  isAdmin: boolean | null;
 }
 
 const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -42,7 +53,7 @@ type Editing =
   | { kind: 'group'; row: GroupRow | null }
   | null;
 
-export function AdminPage({ onNotify }: Props) {
+export function AdminPage({ onNotify, signedIn, isAdmin }: Props) {
   const [data, setData] = useState<AdminData | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -328,6 +339,8 @@ export function AdminPage({ onNotify }: Props) {
               ))}
             </tbody>
           </AdminSection>
+
+          <UsersSection isAdmin={isAdmin} signedIn={signedIn} groups={data.groups} reloadKey={data} />
         </>
       )}
 
@@ -528,6 +541,159 @@ function FilterSelect({
         ))}
       </select>
     </div>
+  );
+}
+
+const PROVIDER_LABEL: Record<string, string> = { google: 'Google', email: 'Email link' };
+
+/** Everyone who has signed in. Only admins see it; the database enforces that too. */
+function UsersSection({
+  isAdmin,
+  signedIn,
+  groups,
+  reloadKey,
+}: {
+  isAdmin: boolean | null;
+  signedIn: boolean;
+  groups: GroupRow[];
+  /** Changes when the page's Refresh runs, so the list reloads with everything else. */
+  reloadKey: unknown;
+}) {
+  const [users, setUsers] = useState<UserRow[] | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [filter, setFilter] = useState<UserFilter>(ALL_USERS);
+  const counts = useMemo(() => groupsPerUser(groups), [groups]);
+  const shown = useMemo(() => filterUsers(users ?? [], filter), [users, filter]);
+
+  useEffect(() => {
+    if (!isAdmin) return;
+    let cancelled = false;
+    setFailed(false);
+    loadUsers()
+      .then((rows) => !cancelled && setUsers(rows))
+      .catch((err) => {
+        console.error('Users not loaded', err);
+        if (!cancelled) setFailed(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [isAdmin, reloadKey]);
+
+  if (!isAdmin) {
+    return (
+      <section className="card admin-section admin-locked" aria-labelledby="admin-users">
+        <div className="admin-section__head">
+          <h2 id="admin-users" className="admin-section__title">
+            Users <span className="pill">Admins only</span>
+          </h2>
+        </div>
+        <p className="muted">
+          {isAdmin === null
+            ? 'Checking your access…'
+            : signedIn
+              ? 'Your account isn’t an admin, so the list of people who have signed in stays hidden.'
+              : 'The list of people who have signed in is only shown to admins.'}
+        </p>
+        {isAdmin === false && !signedIn && (
+          <div>
+            <a className="btn btn--outline btn--sm" href={routes.account}>
+              Sign in as admin
+            </a>
+          </div>
+        )}
+      </section>
+    );
+  }
+
+  if (failed) {
+    return (
+      <section className="card admin-section" aria-labelledby="admin-users">
+        <h2 id="admin-users" className="admin-section__title">
+          Users
+        </h2>
+        <p className="form-alert" role="alert">
+          Couldn’t load the users. Try Refresh.
+        </p>
+      </section>
+    );
+  }
+
+  if (!users) {
+    return (
+      <section className="card admin-section" aria-labelledby="admin-users" aria-busy="true">
+        <h2 id="admin-users" className="admin-section__title">
+          Users
+        </h2>
+        <p className="muted">Loading…</p>
+      </section>
+    );
+  }
+
+  return (
+    <AdminSection
+      title="Users"
+      total={users.length}
+      shown={shown.length}
+      empty="Nobody has signed in yet."
+      filtering={isFiltering(filter, ALL_USERS)}
+      onClear={() => setFilter(ALL_USERS)}
+      action={<span className="pill pill--admin">Only you can see this</span>}
+      filters={
+        <>
+          <SearchField
+            id="user-search"
+            label="Search users"
+            placeholder="Search names and emails…"
+            value={filter.query}
+            onChange={(query) => setFilter((f) => ({ ...f, query }))}
+          />
+          <FilterSelect
+            id="user-provider"
+            label="Signs in with"
+            value={filter.provider}
+            onChange={(v) => setFilter((f) => ({ ...f, provider: v as UserFilter['provider'] }))}
+            options={[
+              { value: 'all', label: 'Any sign-in' },
+              { value: 'google', label: 'Google' },
+              { value: 'email', label: 'Email link' },
+            ]}
+          />
+        </>
+      }
+    >
+      <thead>
+        <tr>
+          <th scope="col">User</th>
+          <th scope="col">Signs in with</th>
+          <th scope="col">Joined</th>
+          <th scope="col">Last sign-in</th>
+          <th scope="col" className="admin-table__num">
+            Groups
+          </th>
+        </tr>
+      </thead>
+      <tbody>
+        {shown.map((u) => (
+          <tr key={u.id}>
+            <td>
+              <span className="admin-table__group">
+                <UserAvatar profile={{ name: u.name, email: u.email, avatarUrl: u.avatar_url }} size="sm" />
+                <span>
+                  {u.name ?? u.email ?? '—'}
+                  {u.is_admin && <span className="pill pill--admin admin-table__badge">Admin</span>}
+                  {u.name && u.email && <span className="admin-table__sub">{u.email}</span>}
+                </span>
+              </span>
+            </td>
+            <td className="admin-table__nowrap">{u.providers.map((p) => PROVIDER_LABEL[p] ?? p).join(' · ') || '—'}</td>
+            <td className="admin-table__nowrap">{when(u.created_at)}</td>
+            <td className="admin-table__nowrap">{when(u.last_sign_in_at)}</td>
+            <td className="admin-table__num">{counts.get(u.id) ?? 0}</td>
+          </tr>
+        ))}
+      </tbody>
+    </AdminSection>
   );
 }
 

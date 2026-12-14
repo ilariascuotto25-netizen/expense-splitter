@@ -3307,3 +3307,41 @@ input[type='email'] {
   bottom: -2px;
   box-shadow: 0 0 0 2px var(--bg);
 }
+
+/* Admin role badge and the admin-only Users section */
+.pill--admin {
+  width: auto;
+  background: var(--accent);
+  color: #fff;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.account-card__label .pill--admin {
+  height: 1.35rem;
+  margin-left: 0.5rem;
+  vertical-align: 1px;
+}
+
+.admin-table__badge {
+  height: 1.25rem;
+  margin-left: 0.45rem;
+  vertical-align: 1px;
+}
+
+.user-avatar--sm {
+  width: 30px;
+  height: 30px;
+  font-size: 0.625rem;
+}
+
+.admin-locked {
+  background: var(--surface-2);
+  box-shadow: none;
+}
+
+.admin-locked .pill {
+  background: var(--surface);
+}

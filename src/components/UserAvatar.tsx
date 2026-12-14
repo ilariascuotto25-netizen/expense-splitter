@@ -4,7 +4,7 @@ import type { Profile } from '../lib/profile';
 
 interface Props {
   profile: Profile;
-  size: 'xs' | 'lg';
+  size: 'xs' | 'sm' | 'lg';
 }
 
 /** The signed-in person's Google picture, or their initials if there isn't one or it fails to load. */

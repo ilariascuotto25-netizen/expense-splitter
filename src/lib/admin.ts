@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import { createEvent } from './events';
 import { feedbackRow, type FeedbackInput } from './feedback';
 import { getSupabase } from './supabase';
@@ -183,4 +184,68 @@ export function filterGroups(rows: GroupRow[], f: GroupFilter): GroupRow[] {
 /** True when a filter differs from showing everything. */
 export function isFiltering<T extends object>(filter: T, all: T): boolean {
   return (Object.keys(all) as (keyof T)[]).some((k) => filter[k] !== all[k]);
+}
+
+// ---------- Users (admins only) ----------
+
+export interface UserRow {
+  id: string;
+  email: string | null;
+  name: string | null;
+  avatar_url: string | null;
+  /** How they sign in: 'google', 'email' or both. */
+  providers: string[];
+  is_admin: boolean;
+  created_at: string;
+  last_sign_in_at: string | null;
+}
+
+/** Whether the signed-in person is an admin: null while checking, false when signed out. */
+export function useIsAdmin(userId: string | null, ready: boolean): boolean | null {
+  const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
+  useEffect(() => {
+    if (!ready) return;
+    if (!userId) {
+      setIsAdmin(false);
+      return;
+    }
+    let cancelled = false;
+    setIsAdmin(null);
+    getSupabase()
+      .then((supabase) => supabase.rpc('is_admin'))
+      .then(({ data, error }) => !cancelled && setIsAdmin(!error && data === true))
+      .catch(() => !cancelled && setIsAdmin(false));
+    return () => {
+      cancelled = true;
+    };
+  }, [userId, ready]);
+  return isAdmin;
+}
+
+/** Everyone who has signed in. The database refuses anyone who isn't an admin. */
+export async function loadUsers(): Promise<UserRow[]> {
+  const { data, error } = await (await getSupabase()).rpc('admin_users');
+  if (error) throw new Error(error.message);
+  return (data ?? []) as UserRow[];
+}
+
+export interface UserFilter {
+  query: string;
+  provider: 'all' | 'google' | 'email';
+}
+
+export const ALL_USERS: UserFilter = { query: '', provider: 'all' };
+
+/** Search names and emails; narrow by how people sign in. */
+export function filterUsers(rows: UserRow[], f: UserFilter): UserRow[] {
+  return rows.filter(
+    (u) => (f.provider === 'all' || u.providers.includes(f.provider)) && matches(f.query, [u.name, u.email]),
+  );
+}
+
+/** Number of groups each account has saved, keyed by account id. */
+export function groupsPerUser(groups: GroupRow[]): Map<string, number> {
+  const counts = new Map<string, number>();
+  for (const g of groups) if (g.owner_id) counts.set(g.owner_id, (counts.get(g.owner_id) ?? 0) + 1);
+  return counts;
 }

@@ -5,6 +5,8 @@ import {
   applyGroupEdit,
   filterFeedback,
   filterGroups,
+  filterUsers,
+  groupsPerUser,
   groupSpent,
   isFiltering,
   parsePeople,
@@ -100,5 +102,25 @@ describe('search and filters', () => {
   it('knows when a filter is active', () => {
     expect(isFiltering(ALL_GROUPS, ALL_GROUPS)).toBe(false);
     expect(isFiltering({ ...ALL_GROUPS, type: 'trip' }, ALL_GROUPS)).toBe(true);
+  });
+});
+
+describe('users', () => {
+  const users = [
+    { id: 'u1', email: 'sam@gmail.com', name: 'Sam Lee', avatar_url: null, providers: ['email', 'google'], is_admin: true, created_at: '', last_sign_in_at: null },
+    { id: 'u2', email: 'alex@example.com', name: null, avatar_url: null, providers: ['email'], is_admin: false, created_at: '', last_sign_in_at: null },
+  ];
+
+  it('searches names and emails and filters by sign-in method', () => {
+    expect(filterUsers(users, { query: 'lee', provider: 'all' }).map((u) => u.id)).toEqual(['u1']);
+    expect(filterUsers(users, { query: 'example', provider: 'all' }).map((u) => u.id)).toEqual(['u2']);
+    expect(filterUsers(users, { query: '', provider: 'google' }).map((u) => u.id)).toEqual(['u1']);
+    expect(filterUsers(users, { query: '', provider: 'email' })).toHaveLength(2);
+  });
+
+  it('counts saved groups per user, ignoring groups made on the admin page', () => {
+    const counts = groupsPerUser([row('a', 'u1'), row('b', 'u1'), row('c', null)]);
+    expect(counts.get('u1')).toBe(2);
+    expect(counts.size).toBe(1);
   });
 });

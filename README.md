@@ -12,7 +12,7 @@ Add the people in your group, log who paid for what, and see the smallest set of
 - Example trip to try it out
 - **Optional sign-in** with Google or an emailed link (no password): groups are saved to [Supabase](https://supabase.com) and synced across devices
 - **Feedback** form (rating, topic, message, optional name and email) with validation, saved to a [Supabase](https://supabase.com) table
-- **Admin page** (`#/admin`): totals plus create, read, update and delete for all feedback and saved groups, with search and filters
+- **Admin page** (`#/admin`): totals plus create, read, update and delete for all feedback and saved groups, with search and filters, plus a Users list that only admins can see
 - Light and dark mode (follows your system until you pick one)
 - Responsive from phone to desktop, keyboard-friendly, honours reduced-motion settings
 
@@ -35,9 +35,9 @@ Tables (the SQL is in `supabase/migrations/`):
 
 - `groups`: one row per saved group (`owner_id`, `id`, `data` as JSON). Signed-in people sync their own groups; groups made on the admin page have no owner.
 - `feedback`: everything sent through the feedback form.
-- `admins`: kept for when the admin page needs sign-in again.
+- `admins`: who counts as an admin. Admins see the Users list on the admin page (served by the admin-only `admin_users()` function) and an Admin badge on their Account page. To add one, insert their user id here in the Supabase dashboard.
 
-**The admin page is open for the course demo.** Anyone with the link to `#/admin` can add, edit and delete feedback and groups, and see feedback emails. Account emails stay private. To lock it again, drop the policies whose names start with "Open admin" (see `supabase/migrations/20261211105947_open_admin_crud.sql`).
+**The admin page is open for the course demo.** Anyone with the link to `#/admin` can add, edit and delete feedback and groups, and see feedback emails. The Users list (account emails, names and pictures) stays admin-only. To lock it again, drop the policies whose names start with "Open admin" (see `supabase/migrations/20261211105947_open_admin_crud.sql`).
 
 The app reads the project URL and publishable key from environment variables (find both in Supabase under **Project Settings → API**):
 
