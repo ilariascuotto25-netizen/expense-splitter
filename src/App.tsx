@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccountPage } from './components/AccountPage';
 import { AdminPage } from './components/AdminPage';
+import { UserAvatar } from './components/UserAvatar';
 import { EventPage } from './components/EventPage';
 import { FeedbackPage } from './components/FeedbackPage';
 import { HomePage } from './components/HomePage';
@@ -9,6 +10,7 @@ import { SettlePage } from './components/SettlePage';
 import { ToastRegion } from './components/ToastRegion';
 import { createEvent } from './lib/events';
 import { navigate, routes, useRoute } from './lib/router';
+import { profileOf } from './lib/profile';
 import { sampleEvent } from './lib/sample';
 import { usePersistentState } from './lib/storage';
 import { signOut, useAuth, useCloudSync } from './lib/sync';
@@ -25,6 +27,7 @@ export default function App() {
   const route = useRoute();
   const auth = useAuth();
   const user = auth.session?.user ?? null;
+  const profile = profileOf(user);
   const sync = useCloudSync(user?.id ?? null, state, setState);
   const [theme, toggleTheme] = useTheme();
   const [toast, setToast] = useState<Toast | null>(null);
@@ -122,8 +125,13 @@ export default function App() {
               href={routes.account}
               aria-current={route.name === 'account' ? 'page' : undefined}
             >
-              {user && <span className={`sync-status--${sync.status} sync-status__dot`} aria-hidden="true" />}
-              {user ? 'Account' : 'Sign in'}
+              {profile && (
+                <span className="topbar__avatar">
+                  <UserAvatar profile={profile} size="xs" />
+                  <span className={`sync-status--${sync.status} sync-status__dot`} aria-hidden="true" />
+                </span>
+              )}
+              {profile ? 'Account' : 'Sign in'}
             </a>
             <a
               className={`topbar__link${route.name === 'feedback' ? ' topbar__link--active' : ''}`}
@@ -174,7 +182,7 @@ export default function App() {
         {route.name === 'admin' && <AdminPage onNotify={(m) => notify(m)} />}
         {route.name === 'account' && (
           <AccountPage
-            email={user?.email ?? null}
+            profile={profile}
             ready={auth.ready}
             syncStatus={sync.status}
             groupCount={state.events.length}

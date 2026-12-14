@@ -1,11 +1,13 @@
 import { useRef, useState, type FormEvent } from 'react';
+import { firstName, type Profile } from '../lib/profile';
 import { routes } from '../lib/router';
 import { sendSignInLink, signInWithGoogle, type SyncStatus } from '../lib/sync';
+import { UserAvatar } from './UserAvatar';
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 interface Props {
-  email: string | null;
+  profile: Profile | null;
   ready: boolean;
   syncStatus: SyncStatus;
   groupCount: number;
@@ -20,16 +22,16 @@ const STATUS_TEXT: Record<SyncStatus, string> = {
   error: 'Couldn’t reach the cloud. Your changes are kept in this browser.',
 };
 
-export function AccountPage({ email, ready, syncStatus, groupCount, onRetry, onSignOut }: Props) {
+export function AccountPage({ profile, ready, syncStatus, groupCount, onRetry, onSignOut }: Props) {
   return (
     <div className="account-page">
       <header className="page-header">
         <p className="hero__eyebrow">Account</p>
         <h1 id="page-title" tabIndex={-1}>
-          {email ? 'You’re signed in' : 'Save your groups to the cloud'}
+          {profile ? (firstName(profile) ? `Hi, ${firstName(profile)}` : 'You’re signed in') : 'Save your groups to the cloud'}
         </h1>
         <p className="page-header__meta">
-          {email
+          {profile
             ? 'Your groups are saved to your account. Sign in with the same email on any device to see them.'
             : 'Sign in to keep your groups safe and use them on your phone and laptop. No password needed.'}
         </p>
@@ -41,12 +43,18 @@ export function AccountPage({ email, ready, syncStatus, groupCount, onRetry, onS
             <span className="spinner" aria-hidden="true" /> Checking your account…
           </p>
         </section>
-      ) : email ? (
-        <section className="card account-card" aria-labelledby="account-email">
-          <p className="account-card__label">Signed in as</p>
-          <p id="account-email" className="account-card__email">
-            {email}
-          </p>
+      ) : profile ? (
+        <section className="card account-card" aria-labelledby="account-who">
+          <div className="account-who">
+            <UserAvatar profile={profile} size="lg" />
+            <div className="account-who__text">
+              <p className="account-card__label">Signed in as</p>
+              <p id="account-who" className="account-card__email">
+                {profile.name ?? profile.email}
+              </p>
+              {profile.name && profile.email && <p className="account-who__email">{profile.email}</p>}
+            </div>
+          </div>
           <p className={`sync-status sync-status--${syncStatus}`} role="status">
             <span className="sync-status__dot" aria-hidden="true" />
             {syncStatus === 'saved'
