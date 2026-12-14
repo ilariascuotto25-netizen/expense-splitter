@@ -195,7 +195,10 @@ function SignInForm() {
         {status === 'sending' && <span className="spinner" aria-hidden="true" />}
         {status === 'sending' ? 'Sending…' : 'Email me a sign-in link'}
       </button>
-      <p className="muted account-card__note">Groups you’ve already made in this browser are added to your account.</p>
+      <p className="muted account-card__note">
+        Groups you’ve already made in this browser are added to your account. By signing in you agree to the{' '}
+        <a href="terms.html">terms of service</a> and <a href="privacy.html">privacy policy</a>.
+      </p>
     </form>
   );
 }

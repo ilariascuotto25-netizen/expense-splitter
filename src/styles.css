@@ -3242,3 +3242,8 @@ input[type='email'] {
   height: 1px;
   background: var(--line);
 }
+
+.account-card__note a {
+  color: inherit;
+  text-underline-offset: 2px;
+}
