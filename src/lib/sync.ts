@@ -103,7 +103,11 @@ export async function signInWithGoogle(): Promise<void> {
   const supabase = await getSupabase();
   const { error } = await supabase.auth.signInWithOAuth({
     provider: 'google',
-    options: { redirectTo: window.location.origin + window.location.pathname },
+    options: {
+      redirectTo: window.location.origin + window.location.pathname,
+      // Always show Google's account chooser, so after signing out you can pick a different account.
+      queryParams: { prompt: 'select_account' },
+    },
   });
   if (error) throw error;
 }
