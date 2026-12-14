@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { Session } from '@supabase/supabase-js';
-import { getSupabase, SUPABASE_URL, supabaseConfigured } from './supabase';
+import { getSupabase, SUPABASE_KEY, SUPABASE_URL, supabaseConfigured } from './supabase';
 import type { AppState, SplitEvent } from './types';
 
 export type SyncStatus = 'idle' | 'syncing' | 'saved' | 'error';
@@ -86,6 +86,24 @@ export async function sendSignInLink(email: string): Promise<void> {
   const { error } = await supabase.auth.signInWithOtp({
     email,
     options: { emailRedirectTo: window.location.origin + window.location.pathname },
+  });
+  if (error) throw error;
+}
+
+/**
+ * Sign in with Google. The page leaves for Google and comes back here with
+ * ?code=…, which useAuth turns into a session like an email link.
+ */
+export async function signInWithGoogle(): Promise<void> {
+  // Check Google is switched on in Supabase first; otherwise the redirect lands on a bare error page.
+  const settings = await fetch(`${SUPABASE_URL}/auth/v1/settings`, { headers: { apikey: SUPABASE_KEY } })
+    .then((r) => r.json() as Promise<{ external?: { google?: boolean } }>)
+    .catch(() => null);
+  if (settings && !settings.external?.google) throw new Error('google-not-enabled');
+  const supabase = await getSupabase();
+  const { error } = await supabase.auth.signInWithOAuth({
+    provider: 'google',
+    options: { redirectTo: window.location.origin + window.location.pathname },
   });
   if (error) throw error;
 }

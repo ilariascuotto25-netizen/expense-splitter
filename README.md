@@ -10,7 +10,7 @@ Add the people in your group, log who paid for what, and see the smallest set of
 - **Settle up**: the fewest payments needed to settle a group, with "Mark paid" to record each one
 - Per-person balance bars and a full history, with delete and undo
 - Example trip to try it out
-- **Optional sign-in** with an emailed link (no password): groups are saved to [Supabase](https://supabase.com) and synced across devices
+- **Optional sign-in** with Google or an emailed link (no password): groups are saved to [Supabase](https://supabase.com) and synced across devices
 - **Feedback** form (rating, topic, message, optional name and email) with validation, saved to a [Supabase](https://supabase.com) table
 - **Admin page** (`#/admin`): totals plus create, read, update and delete for all feedback and saved groups, with search and filters
 - Light and dark mode (follows your system until you pick one)
