@@ -115,13 +115,15 @@ export default function App() {
             </span>
           </a>
           <div className="topbar__actions">
-            <a
-              className={`topbar__link${route.name === 'admin' ? ' topbar__link--active' : ''}`}
-              href={routes.admin}
-              aria-current={route.name === 'admin' ? 'page' : undefined}
-            >
-              Admin
-            </a>
+            {isAdmin && (
+              <a
+                className={`topbar__link${route.name === 'admin' ? ' topbar__link--active' : ''}`}
+                href={routes.admin}
+                aria-current={route.name === 'admin' ? 'page' : undefined}
+              >
+                Admin
+              </a>
+            )}
             <a
               className={`topbar__link topbar__link--account${route.name === 'account' ? ' topbar__link--active' : ''}`}
               href={routes.account}

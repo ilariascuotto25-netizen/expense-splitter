@@ -200,7 +200,11 @@ export interface UserRow {
   last_sign_in_at: string | null;
 }
 
-/** Whether the signed-in person is an admin: null while checking, false when signed out. */
+/**
+ * Whether the signed-in person is an admin: null while first checking, false when signed out.
+ * Checked again whenever the tab comes back into view, so someone made (or no longer) an
+ * admin from another account sees the change without reloading.
+ */
 export function useIsAdmin(userId: string | null, ready: boolean): boolean | null {
   const [isAdmin, setIsAdmin] = useState<boolean | null>(null);
   useEffect(() => {
@@ -211,12 +215,23 @@ export function useIsAdmin(userId: string | null, ready: boolean): boolean | nul
     }
     let cancelled = false;
     setIsAdmin(null);
-    getSupabase()
-      .then((supabase) => supabase.rpc('is_admin'))
-      .then(({ data, error }) => !cancelled && setIsAdmin(!error && data === true))
-      .catch(() => !cancelled && setIsAdmin(false));
+    const check = () =>
+      getSupabase()
+        .then((supabase) => supabase.rpc('is_admin'))
+        .then(({ data, error }) => {
+          // Keep the last answer if the check itself fails (e.g. offline).
+          if (!cancelled && !error) setIsAdmin(data === true);
+          else if (!cancelled) setIsAdmin((prev) => prev ?? false);
+        })
+        .catch(() => !cancelled && setIsAdmin((prev) => prev ?? false));
+    const onVisible = () => document.visibilityState === 'visible' && check();
+    check();
+    document.addEventListener('visibilitychange', onVisible);
+    window.addEventListener('focus', onVisible);
     return () => {
       cancelled = true;
+      document.removeEventListener('visibilitychange', onVisible);
+      window.removeEventListener('focus', onVisible);
     };
   }, [userId, ready]);
   return isAdmin;
