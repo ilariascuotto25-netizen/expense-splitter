@@ -181,7 +181,9 @@ export default function App() {
         )}
         {route.name === 'settle' && <SettlePage events={state.events} />}
         {route.name === 'feedback' && <FeedbackPage />}
-        {route.name === 'admin' && <AdminPage onNotify={(m) => notify(m)} signedIn={Boolean(user)} isAdmin={isAdmin} />}
+        {route.name === 'admin' && (
+          <AdminPage onNotify={(m) => notify(m)} signedIn={Boolean(user)} isAdmin={isAdmin} currentUserId={user?.id ?? null} />
+        )}
         {route.name === 'account' && (
           <AccountPage
             profile={profile}

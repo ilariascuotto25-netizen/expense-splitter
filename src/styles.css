@@ -3345,3 +3345,17 @@ input[type='email'] {
 .admin-locked .pill {
   background: var(--surface);
 }
+
+.admin-filters__alert {
+  flex-basis: 100%;
+}
+
+.admin-actions__note {
+  padding: 0 0.6rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+
+.admin-actions .btn {
+  white-space: nowrap;
+}

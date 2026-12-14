@@ -35,7 +35,7 @@ Tables (the SQL is in `supabase/migrations/`):
 
 - `groups`: one row per saved group (`owner_id`, `id`, `data` as JSON). Signed-in people sync their own groups; groups made on the admin page have no owner.
 - `feedback`: everything sent through the feedback form.
-- `admins`: who counts as an admin. Admins see the Users list on the admin page (served by the admin-only `admin_users()` function) and an Admin badge on their Account page. To add one, insert their user id here in the Supabase dashboard.
+- `admins`: who counts as an admin. Admins see the Users list on the admin page (served by the admin-only `admin_users()` function) and an Admin badge on their Account page. Admins can make other people admins (or remove it) from the Users list, through the admin-only `admin_set_role()` function; nobody can change their own role, so there's always at least one admin.
 
 **The admin page is open for the course demo.** Anyone with the link to `#/admin` can add, edit and delete feedback and groups, and see feedback emails. The Users list (account emails, names and pictures) stays admin-only. To lock it again, drop the policies whose names start with "Open admin" (see `supabase/migrations/20261211105947_open_admin_crud.sql`).
 

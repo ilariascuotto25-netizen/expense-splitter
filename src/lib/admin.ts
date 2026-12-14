@@ -249,3 +249,9 @@ export function groupsPerUser(groups: GroupRow[]): Map<string, number> {
   for (const g of groups) if (g.owner_id) counts.set(g.owner_id, (counts.get(g.owner_id) ?? 0) + 1);
   return counts;
 }
+
+/** Make someone an admin, or take it away. The database refuses non-admins and changes to your own role. */
+export async function setUserRole(userId: string, makeAdmin: boolean): Promise<void> {
+  const { error } = await (await getSupabase()).rpc('admin_set_role', { target: userId, make_admin: makeAdmin });
+  if (error) throw new Error(error.message);
+}

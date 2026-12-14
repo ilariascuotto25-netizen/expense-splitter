@@ -12,6 +12,7 @@ import {
   filterUsers,
   groupsPerUser,
   loadUsers,
+  setUserRole,
   groupSpent,
   isFiltering,
   loadAdminData,
@@ -42,6 +43,7 @@ interface Props {
   signedIn: boolean;
   /** null while checking. */
   isAdmin: boolean | null;
+  currentUserId: string | null;
 }
 
 const dateTime = new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' });
@@ -53,7 +55,7 @@ type Editing =
   | { kind: 'group'; row: GroupRow | null }
   | null;
 
-export function AdminPage({ onNotify, signedIn, isAdmin }: Props) {
+export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props) {
   const [data, setData] = useState<AdminData | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -340,7 +342,14 @@ export function AdminPage({ onNotify, signedIn, isAdmin }: Props) {
             </tbody>
           </AdminSection>
 
-          <UsersSection isAdmin={isAdmin} signedIn={signedIn} groups={data.groups} reloadKey={data} />
+          <UsersSection
+            isAdmin={isAdmin}
+            signedIn={signedIn}
+            currentUserId={currentUserId}
+            groups={data.groups}
+            reloadKey={data}
+            onNotify={onNotify}
+          />
         </>
       )}
 
@@ -550,18 +559,25 @@ const PROVIDER_LABEL: Record<string, string> = { google: 'Google', email: 'Email
 function UsersSection({
   isAdmin,
   signedIn,
+  currentUserId,
   groups,
   reloadKey,
+  onNotify,
 }: {
   isAdmin: boolean | null;
   signedIn: boolean;
+  currentUserId: string | null;
   groups: GroupRow[];
+  onNotify: (message: string) => void;
   /** Changes when the page's Refresh runs, so the list reloads with everything else. */
   reloadKey: unknown;
 }) {
   const [users, setUsers] = useState<UserRow[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [filter, setFilter] = useState<UserFilter>(ALL_USERS);
+  const [changing, setChanging] = useState<string | null>(null);
+  const [roleError, setRoleError] = useState('');
+  const [version, setVersion] = useState(0);
   const counts = useMemo(() => groupsPerUser(groups), [groups]);
   const shown = useMemo(() => filterUsers(users ?? [], filter), [users, filter]);
 
@@ -578,7 +594,27 @@ function UsersSection({
     return () => {
       cancelled = true;
     };
-  }, [isAdmin, reloadKey]);
+  }, [isAdmin, reloadKey, version]);
+
+  async function changeRole(user: UserRow, makeAdmin: boolean) {
+    const who = user.name ?? user.email ?? 'this user';
+    const question = makeAdmin
+      ? `Make ${who} an admin? They’ll be able to see this users list and make or remove other admins.`
+      : `Remove admin from ${who}? They’ll no longer see the users list.`;
+    if (!window.confirm(question)) return;
+    setChanging(user.id);
+    setRoleError('');
+    try {
+      await setUserRole(user.id, makeAdmin);
+      onNotify(makeAdmin ? `${who} is now an admin` : `${who} is no longer an admin`);
+      setVersion((v) => v + 1);
+    } catch (err) {
+      console.error('Role not changed', err);
+      setRoleError('Couldn’t change that role. Try again.');
+    } finally {
+      setChanging(null);
+    }
+  }
 
   if (!isAdmin) {
     return (
@@ -638,7 +674,7 @@ function UsersSection({
       empty="Nobody has signed in yet."
       filtering={isFiltering(filter, ALL_USERS)}
       onClear={() => setFilter(ALL_USERS)}
-      action={<span className="pill pill--admin">Only you can see this</span>}
+      action={<span className="pill pill--admin">Admins only</span>}
       filters={
         <>
           <SearchField
@@ -659,6 +695,11 @@ function UsersSection({
               { value: 'email', label: 'Email link' },
             ]}
           />
+          {roleError && (
+            <p className="form-alert admin-filters__alert" role="alert">
+              {roleError}
+            </p>
+          )}
         </>
       }
     >
@@ -670,6 +711,9 @@ function UsersSection({
           <th scope="col">Last sign-in</th>
           <th scope="col" className="admin-table__num">
             Groups
+          </th>
+          <th scope="col">
+            <span className="visually-hidden">Role</span>
           </th>
         </tr>
       </thead>
@@ -690,6 +734,24 @@ function UsersSection({
             <td className="admin-table__nowrap">{when(u.created_at)}</td>
             <td className="admin-table__nowrap">{when(u.last_sign_in_at)}</td>
             <td className="admin-table__num">{counts.get(u.id) ?? 0}</td>
+            <td>
+              <div className="admin-actions">
+                {u.id === currentUserId ? (
+                  <span className="muted admin-actions__note">You</span>
+                ) : (
+                  <button
+                    type="button"
+                    className={`btn btn--sm ${u.is_admin ? 'btn--ghost admin-actions__delete' : 'btn--outline'}`}
+                    onClick={() => changeRole(u, !u.is_admin)}
+                    disabled={changing !== null}
+                    aria-label={`${u.is_admin ? 'Remove admin from' : 'Make admin:'} ${u.name ?? u.email ?? 'user'}`}
+                  >
+                    {changing === u.id && <span className="spinner" aria-hidden="true" />}
+                    {u.is_admin ? 'Remove admin' : 'Make admin'}
+                  </button>
+                )}
+              </div>
+            </td>
           </tr>
         ))}
       </tbody>
