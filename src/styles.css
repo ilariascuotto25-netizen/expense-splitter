@@ -3481,3 +3481,156 @@ input[type='email'] {
 .admin-readonly strong {
   color: var(--text);
 }
+
+/* Saved friends: home page card and one-tap picks */
+.friends {
+  margin-top: 2rem;
+}
+
+.friends__intro {
+  margin: -0.5rem 0 1rem;
+  font-size: 0.9375rem;
+}
+
+.friends__list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr));
+  gap: 0.5rem;
+  margin: 0 0 1rem;
+  padding: 0;
+  list-style: none;
+}
+
+.friend {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  min-height: 48px;
+  padding: 0.35rem 0.35rem 0.35rem 0.5rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+}
+
+.friend__name {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 0.9375rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.friend__actions {
+  display: flex;
+  gap: 0.15rem;
+}
+
+.icon-btn--sm {
+  width: 32px;
+  height: 32px;
+}
+
+.friend__remove:hover {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger-text);
+}
+
+.friend--editing {
+  grid-column: 1 / -1;
+  background: var(--surface);
+  box-shadow: inset 0 0 0 1.5px var(--accent);
+}
+
+.friend__rename {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  width: 100%;
+}
+
+.friend__rename input {
+  flex: 1 1 10rem;
+  min-width: 0;
+  min-height: 36px;
+  padding: 0.35rem 0.6rem;
+}
+
+.friend__error {
+  flex-basis: 100%;
+}
+
+.friends__empty {
+  margin: 0 0 1rem;
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.friends__add {
+  margin-top: 0;
+}
+
+.friends__note {
+  margin-top: 0.75rem;
+  font-size: 0.8125rem;
+}
+
+.avatar--xs {
+  width: 22px;
+  height: 22px;
+  font-size: 0.5625rem;
+}
+
+.friend-choices {
+  margin-top: 0.9rem;
+}
+
+.friend-choices__label {
+  margin-bottom: 0.5rem;
+  color: var(--muted);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+.friend-choices__list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.friend-choice {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 34px;
+  padding: 0.2rem 0.75rem 0.2rem 0.25rem;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--text);
+  font-size: 0.875rem;
+  cursor: pointer;
+  transition:
+    background-color var(--speed) var(--ease),
+    border-color var(--speed) var(--ease);
+}
+
+.friend-choice:hover {
+  border-color: var(--text);
+}
+
+.friend-choice--on {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.friend-choice--on .avatar {
+  background: var(--accent);
+  box-shadow: none;
+  color: #fff;
+}

@@ -2,7 +2,9 @@ import { useState, type FormEvent, type KeyboardEvent } from 'react';
 import { EVENT_TYPES } from '../lib/events';
 import { CURRENCIES } from '../lib/format';
 import { routes } from '../lib/router';
+import { hasFriend } from '../lib/friends';
 import type { Currency, EventType } from '../lib/types';
+import { FriendChoices } from './FriendChoices';
 
 const PLACEHOLDERS: Record<EventType, string> = {
   trip: 'Lisbon in May',
@@ -13,12 +15,14 @@ const PLACEHOLDERS: Record<EventType, string> = {
 };
 
 interface Props {
+  /** Saved friends, offered as one-tap picks. */
+  friends: string[];
   onCreate: (input: { name: string; type: EventType; currency: Currency; people: string[] }) => void;
 }
 
 type Errors = Partial<Record<'name' | 'people' | 'person', string>>;
 
-export function NewEventPage({ onCreate }: Props) {
+export function NewEventPage({ friends, onCreate }: Props) {
   const [name, setName] = useState('');
   const [type, setType] = useState<EventType>('trip');
   const [currency, setCurrency] = useState<Currency>('EUR');
@@ -35,6 +39,13 @@ export function NewEventPage({ onCreate }: Props) {
     }
     setPeople((list) => [...list, trimmed]);
     setPersonName('');
+    setErrors((e) => ({ ...e, person: undefined, people: undefined }));
+  }
+
+  function toggleFriend(name: string) {
+    setPeople((list) =>
+      hasFriend(list, name) ? list.filter((p) => p.toLowerCase() !== name.toLowerCase()) : [...list, name],
+    );
     setErrors((e) => ({ ...e, person: undefined, people: undefined }));
   }
 
@@ -171,6 +182,7 @@ export function NewEventPage({ onCreate }: Props) {
               {errors.people}
             </p>
           )}
+          <FriendChoices id="new-group-friends" friends={friends} chosen={people} mode="toggle" onPick={toggleFriend} />
           {people.length > 0 && (
             <ul className="chips" aria-label="People in this group">
               {people.map((p) => (

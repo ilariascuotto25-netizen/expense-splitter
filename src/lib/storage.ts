@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { friendsFromEvents } from './friends';
 import { newId } from './people';
 import type { AppState, Currency, Expense, Person, SplitEvent } from './types';
 
@@ -20,7 +21,13 @@ export function migrate(currentRaw: string | null, legacyRaw: string | null, now
   if (currentRaw) {
     try {
       const parsed = JSON.parse(currentRaw) as Partial<AppState>;
-      if (Array.isArray(parsed.events)) return { events: parsed.events };
+      if (Array.isArray(parsed.events)) {
+        // Saves from before the friends list start it from everyone in their crews.
+        const friends = Array.isArray(parsed.friends)
+          ? parsed.friends.filter((f): f is string => typeof f === 'string')
+          : friendsFromEvents(parsed.events);
+        return { events: parsed.events, friends };
+      }
     } catch {
       // Fall through to legacy data or an empty state.
     }
@@ -40,20 +47,20 @@ export function migrate(currentRaw: string | null, legacyRaw: string | null, now
           expenses,
           createdAt: now.toISOString(),
         };
-        return { events: [event] };
+        return { events: [event], friends: friendsFromEvents([event]) };
       }
     } catch {
       // Unreadable legacy data: start fresh.
     }
   }
-  return { events: [] };
+  return { events: [], friends: [] };
 }
 
 function load(): AppState {
   try {
     return migrate(localStorage.getItem(KEY), localStorage.getItem(LEGACY_KEY));
   } catch {
-    return { events: [] };
+    return { events: [], friends: [] };
   }
 }
 

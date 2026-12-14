@@ -3,6 +3,7 @@ import { eventTypeLabel, settlementsFor } from '../lib/events';
 import { routes } from '../lib/router';
 import type { SplitEvent } from '../lib/types';
 import { Avatar } from './Avatar';
+import { FriendsCard } from './FriendsCard';
 import { Money } from './Money';
 import { TypeEmoji } from './TypeEmoji';
 
@@ -14,10 +15,14 @@ const HOW_IT_WORKS = [
 
 interface Props {
   events: SplitEvent[];
+  friends: string[];
   onTryExample: () => void;
+  onAddFriend: (name: string) => string | null;
+  onRenameFriend: (from: string, to: string) => string | null;
+  onRemoveFriend: (name: string) => void;
 }
 
-export function HomePage({ events, onTryExample }: Props) {
+export function HomePage({ events, friends, onTryExample, onAddFriend, onRenameFriend, onRemoveFriend }: Props) {
   const withSettlements = events.map((event) => ({ event, settlements: settlementsFor(event) }));
   const open = withSettlements.filter((x) => x.settlements.length > 0);
   const pending = open.reduce((n, x) => n + x.settlements.length, 0);
@@ -103,6 +108,10 @@ export function HomePage({ events, onTryExample }: Props) {
             </ul>
           </section>
         </div>
+      )}
+
+      {(events.length > 0 || friends.length > 0) && (
+        <FriendsCard friends={friends} onAdd={onAddFriend} onRename={onRenameFriend} onRemove={onRemoveFriend} />
       )}
     </>
   );

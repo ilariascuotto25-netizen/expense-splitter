@@ -2,6 +2,7 @@ import { useState, type FormEvent } from 'react';
 import type { Person } from '../lib/types';
 import { Avatar } from './Avatar';
 import { Dialog } from './Dialog';
+import { FriendChoices } from './FriendChoices';
 
 interface Props {
   people: Person[];
@@ -11,9 +12,10 @@ interface Props {
   /** Number of payments still needed to settle the group. */
   pendingPayments: number;
   onSettleUp: () => void;
+  friends: string[];
 }
 
-export function PeoplePanel({ people, onAdd, onRemove, pendingPayments, onSettleUp }: Props) {
+export function PeoplePanel({ people, onAdd, onRemove, pendingPayments, onSettleUp, friends }: Props) {
   const [adding, setAdding] = useState(false);
 
   return (
@@ -69,6 +71,8 @@ export function PeoplePanel({ people, onAdd, onRemove, pendingPayments, onSettle
 
       <Dialog open={adding} onClose={() => setAdding(false)} title="Add to the crew" size="sm">
         <AddPersonForm
+          friends={friends}
+          taken={people.map((p) => p.name)}
           onAdd={(name) => {
             const problem = onAdd(name);
             if (!problem) setAdding(false);
@@ -80,7 +84,15 @@ export function PeoplePanel({ people, onAdd, onRemove, pendingPayments, onSettle
   );
 }
 
-function AddPersonForm({ onAdd }: { onAdd: (name: string) => string | null }) {
+function AddPersonForm({
+  onAdd,
+  friends,
+  taken,
+}: {
+  onAdd: (name: string) => string | null;
+  friends: string[];
+  taken: string[];
+}) {
   const [name, setName] = useState('');
   const [error, setError] = useState<string | null>(null);
 
@@ -117,6 +129,7 @@ function AddPersonForm({ onAdd }: { onAdd: (name: string) => string | null }) {
       <button type="submit" className="btn btn--primary btn--lg btn--block">
         Add
       </button>
+      <FriendChoices id="crew-friends" friends={friends} chosen={taken} mode="add" onPick={(f) => setError(onAdd(f))} />
     </form>
   );
 }

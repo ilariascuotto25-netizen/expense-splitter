@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { AccountPage } from './components/AccountPage';
 import { ProfilePage } from './components/ProfilePage';
 import { AdminPage } from './components/AdminPage';
@@ -12,6 +12,7 @@ import { ToastRegion } from './components/ToastRegion';
 import { createEvent } from './lib/events';
 import { navigate, routes, useRoute } from './lib/router';
 import { useIsAdmin } from './lib/admin';
+import { addFriends, friendNameProblem, removeFriend, renameFriend, useFriendsSync } from './lib/friends';
 import { profileOf } from './lib/profile';
 import { mergeProfile, useProfileRow } from './lib/userProfile';
 import { sampleEvent } from './lib/sample';
@@ -35,6 +36,8 @@ export default function App() {
   const profile = mergeProfile(baseProfile, profileRow ?? null);
   const isAdmin = useIsAdmin(user?.id ?? null, auth.ready);
   const sync = useCloudSync(user?.id ?? null, state, setState);
+  const setFriends = useCallback((friends: string[]) => setState((s) => ({ ...s, friends })), [setState]);
+  useFriendsSync(user?.id ?? null, state.friends, setFriends, state.events);
   const [theme, toggleTheme] = useTheme();
   const [toast, setToast] = useState<Toast | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
@@ -62,13 +65,41 @@ export default function App() {
   function updateEvent(id: string) {
     return (fn: (event: SplitEvent) => SplitEvent, message?: string, undoable = false) => {
       const before = state;
-      setState((s) => ({ events: s.events.map((e) => (e.id === id ? fn(e) : e)) }));
+      setState((s) => ({ ...s, events: s.events.map((e) => (e.id === id ? fn(e) : e)) }));
       if (message) notify(message, undoable ? before : undefined);
     };
   }
 
+  /** Save the names of people added to a crew, so they can be picked again next time. */
+  function rememberFriends(names: string[]) {
+    setState((s) => {
+      const friends = addFriends(s.friends, names);
+      return friends === s.friends ? s : { ...s, friends };
+    });
+  }
+
+  function addFriend(name: string): string | null {
+    const problem = friendNameProblem(state.friends, name);
+    if (problem) return problem;
+    rememberFriends([name]);
+    return null;
+  }
+
+  function editFriend(from: string, to: string): string | null {
+    const problem = friendNameProblem(state.friends, to, from);
+    if (problem) return problem;
+    setState((s) => ({ ...s, friends: renameFriend(s.friends, from, to) }));
+    return null;
+  }
+
+  function deleteFriend(name: string) {
+    const before = state;
+    setState((s) => ({ ...s, friends: removeFriend(s.friends, name) }));
+    notify(`Removed ${name} from your friends`, before);
+  }
+
   function addEvent(event: SplitEvent, message: string) {
-    setState((s) => ({ events: [...s.events, event] }));
+    setState((s) => ({ ...s, events: [...s.events, event] }));
     navigate(routes.event(event.id));
     notify(message);
   }
@@ -76,7 +107,7 @@ export default function App() {
   function deleteEvent(event: SplitEvent) {
     if (!window.confirm(`Delete “${event.name}” and all its expenses? You can undo right after.`)) return;
     const before = state;
-    setState((s) => ({ events: s.events.filter((e) => e.id !== event.id) }));
+    setState((s) => ({ ...s, events: s.events.filter((e) => e.id !== event.id) }));
     navigate(routes.home);
     notify(`Deleted “${event.name}”`, before);
   }
@@ -90,7 +121,7 @@ export default function App() {
     if (!window.confirm('Sign out? Your groups stay saved in your account and are removed from this browser.')) return;
     await signOut();
     auth.setSession(null);
-    setState({ events: [] });
+    setState({ events: [], friends: [] });
     setToast(null);
     navigate(routes.home);
     notify('Signed out');
@@ -183,7 +214,14 @@ export default function App() {
 
       <main id="main" className="page">
         {route.name === 'home' && (
-          <HomePage events={state.events} onTryExample={() => addEvent(sampleEvent(), 'Added an example trip')} />
+          <HomePage
+            events={state.events}
+            friends={state.friends}
+            onTryExample={() => addEvent(sampleEvent(), 'Added an example trip')}
+            onAddFriend={addFriend}
+            onRenameFriend={editFriend}
+            onRemoveFriend={deleteFriend}
+          />
         )}
         {route.name === 'settle' && <SettlePage events={state.events} />}
         {route.name === 'feedback' && <FeedbackPage />}
@@ -212,7 +250,13 @@ export default function App() {
           />
         )}
         {route.name === 'new' && (
-          <NewEventPage onCreate={(input) => addEvent(createEvent(input), `Created “${input.name.trim()}”`)} />
+          <NewEventPage
+            friends={state.friends}
+            onCreate={(input) => {
+              rememberFriends(input.people);
+              addEvent(createEvent(input), `Created “${input.name.trim()}”`);
+            }}
+          />
         )}
         {route.name === 'event' &&
           (currentEvent ? (
@@ -222,6 +266,8 @@ export default function App() {
               onUpdate={updateEvent(currentEvent.id)}
               onDelete={() => deleteEvent(currentEvent)}
               onNotify={(m) => notify(m)}
+              friends={state.friends}
+              onPersonAdded={(name) => rememberFriends([name])}
             />
           ) : (
             <section className="card empty">

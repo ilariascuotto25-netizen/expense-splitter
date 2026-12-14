@@ -126,7 +126,7 @@ const SAVE_DELAY = 600;
 export function useCloudSync(
   userId: string | null,
   state: AppState,
-  setState: (next: AppState) => void,
+  setState: (update: (state: AppState) => AppState) => void,
 ) {
   const [status, setStatus] = useState<SyncStatus>('idle');
   // Bumped by retry(): one re-runs the first load, the other re-runs the last save.
@@ -165,7 +165,7 @@ export function useCloudSync(
         }
       }
       saved.current = snapshotOf(merged);
-      setState({ events: merged });
+      setState((s) => ({ ...s, events: merged }));
       setStatus('saved');
     })();
     return () => {

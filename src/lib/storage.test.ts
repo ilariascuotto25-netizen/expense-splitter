@@ -4,7 +4,8 @@ import { migrate } from './storage';
 describe('migrate', () => {
   it('reads current data as-is', () => {
     const events = [{ id: 'e1', name: 'Trip', type: 'trip', currency: 'EUR', people: [], expenses: [], createdAt: 'x' }];
-    expect(migrate(JSON.stringify({ events }), null)).toEqual({ events });
+    expect(migrate(JSON.stringify({ events }), null)).toEqual({ events, friends: [] });
+    expect(migrate(JSON.stringify({ events, friends: ['Ana'] }), null)).toEqual({ events, friends: ['Ana'] });
   });
 
   it('turns a legacy single group into one event', () => {
@@ -19,7 +20,7 @@ describe('migrate', () => {
   });
 
   it('ignores empty legacy data and broken JSON', () => {
-    expect(migrate(null, JSON.stringify({ people: [], expenses: [] }))).toEqual({ events: [] });
-    expect(migrate('{oops', '{oops')).toEqual({ events: [] });
+    expect(migrate(null, JSON.stringify({ people: [], expenses: [] }))).toEqual({ events: [], friends: [] });
+    expect(migrate('{oops', '{oops')).toEqual({ events: [], friends: [] });
   });
 });

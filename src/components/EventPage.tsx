@@ -22,9 +22,12 @@ interface Props {
   onUpdate: Update;
   onDelete: () => void;
   onNotify: (message: string) => void;
+  /** Saved friends, offered when adding to the crew. */
+  friends: string[];
+  onPersonAdded: (name: string) => void;
 }
 
-export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
+export function EventPage({ event, onUpdate, onDelete, onNotify, friends, onPersonAdded }: Props) {
   const { people, expenses, currency } = event;
   const peopleById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
   const balances = useMemo(() => balancesFor(event), [event]);
@@ -42,6 +45,7 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
     if (!trimmed) return 'Type a name first';
     if (people.some((p) => p.name.toLowerCase() === trimmed.toLowerCase())) return `${trimmed} is already here`;
     onUpdate((e) => ({ ...e, people: [...e.people, createPerson(trimmed, e.people.length)] }));
+    onPersonAdded(trimmed);
     return null;
   }
 
@@ -136,6 +140,7 @@ export function EventPage({ event, onUpdate, onDelete, onNotify }: Props) {
           onRemove={removePerson}
           pendingPayments={settlements.length}
           onSettleUp={() => setSettling(true)}
+          friends={friends}
         />
         <ExpenseList
           expenses={expenses}

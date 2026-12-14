@@ -36,6 +36,8 @@ export interface SplitEvent {
 
 export interface AppState {
   events: SplitEvent[];
+  /** Friends' names saved from crews, to reuse in new groups. */
+  friends: string[];
 }
 
 export interface Settlement {
