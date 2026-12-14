@@ -2986,9 +2986,18 @@ input[type='email'] {
   padding: 1rem 1.15rem;
 }
 
+/* Five counters: on two columns the last one takes the full row. */
+.admin-stats > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
+}
+
 @media (min-width: 900px) {
   .admin-stats {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .admin-stats > :last-child:nth-child(odd) {
+    grid-column: auto;
   }
 }
 
@@ -3633,4 +3642,10 @@ input[type='email'] {
   background: var(--accent);
   box-shadow: none;
   color: #fff;
+}
+
+.admin-readonly a {
+  color: var(--text);
+  font-weight: 600;
+  text-underline-offset: 2px;
 }

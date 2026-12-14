@@ -31,6 +31,8 @@ export interface GroupRow {
 export interface AdminData {
   feedback: FeedbackRow[];
   groups: GroupRow[];
+  /** Number of accounts; null if it couldn't be counted. */
+  users: number | null;
 }
 
 /** The parts of a group the admin page can edit. People and expenses are edited in the app itself. */
@@ -49,13 +51,20 @@ function check<T extends { error: { message: string } | null }>(result: T): T {
 
 export async function loadAdminData(): Promise<AdminData> {
   const supabase = await getSupabase();
-  const [feedback, groups] = await Promise.all([
+  const [feedback, groups, users] = await Promise.all([
     supabase.from('feedback').select('*').order('created_at', { ascending: false }),
     supabase.from('groups').select('row_id, owner_id, id, data, updated_at').order('updated_at', { ascending: false }),
+    // Only a number, open to everyone; the list of accounts itself stays admin-only.
+    supabase.rpc('user_count'),
   ]);
   check(feedback);
   check(groups);
-  return { feedback: (feedback.data ?? []) as FeedbackRow[], groups: (groups.data ?? []) as GroupRow[] };
+  if (users.error) console.warn('Users not counted', users.error.message);
+  return {
+    feedback: (feedback.data ?? []) as FeedbackRow[],
+    groups: (groups.data ?? []) as GroupRow[],
+    users: users.error || users.data === null ? null : Number(users.data),
+  };
 }
 
 // ---------- Feedback: create, update, delete ----------
@@ -124,9 +133,10 @@ export function groupSpent(group: SplitEvent): number {
 }
 
 /** Headline numbers for the top of the admin page. */
-export function summarize({ feedback, groups }: AdminData) {
+export function summarize({ feedback, groups, users }: AdminData) {
   const ratings = feedback.map((f) => f.rating);
   return {
+    users,
     groups: groups.length,
     expenses: groups.reduce((n, g) => n + g.data.expenses.filter((e) => e.kind !== 'payment').length, 0),
     feedback: feedback.length,

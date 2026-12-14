@@ -158,6 +158,7 @@ export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props)
 
       {stats && (
         <dl className="admin-stats">
+          <Stat label="Users" value={stats.users ?? '—'} />
           <Stat label="Groups" value={stats.groups} />
           <Stat label="Expenses" value={stats.expenses} />
           <Stat label="Feedback" value={stats.feedback} />

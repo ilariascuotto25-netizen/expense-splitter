@@ -50,9 +50,10 @@ describe('admin helpers', () => {
         { id: 1, created_at: '', rating: 5, topic: 'Design', message: 'Lovely app', name: null, email: null },
         { id: 2, created_at: '', rating: 4, topic: 'Other', message: 'Pretty good', name: null, email: null },
       ],
+      users: 3,
     };
-    expect(summarize(data)).toEqual({ groups: 2, expenses: 4, feedback: 2, averageRating: 4.5 });
-    expect(summarize({ groups: [], feedback: [] }).averageRating).toBeNull();
+    expect(summarize(data)).toEqual({ users: 3, groups: 2, expenses: 4, feedback: 2, averageRating: 4.5 });
+    expect(summarize({ groups: [], feedback: [], users: null })).toMatchObject({ users: null, averageRating: null });
   });
 
   it('reads a comma-separated list of people', () => {
