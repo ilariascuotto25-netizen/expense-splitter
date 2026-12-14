@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { AccountPage } from './components/AccountPage';
+import { ProfilePage } from './components/ProfilePage';
 import { AdminPage } from './components/AdminPage';
 import { UserAvatar } from './components/UserAvatar';
 import { EventPage } from './components/EventPage';
@@ -12,6 +13,7 @@ import { createEvent } from './lib/events';
 import { navigate, routes, useRoute } from './lib/router';
 import { useIsAdmin } from './lib/admin';
 import { profileOf } from './lib/profile';
+import { mergeProfile, useProfileRow } from './lib/userProfile';
 import { sampleEvent } from './lib/sample';
 import { usePersistentState } from './lib/storage';
 import { signOut, useAuth, useCloudSync } from './lib/sync';
@@ -28,7 +30,9 @@ export default function App() {
   const route = useRoute();
   const auth = useAuth();
   const user = auth.session?.user ?? null;
-  const profile = profileOf(user);
+  const baseProfile = profileOf(user);
+  const [profileRow, setProfileRow] = useProfileRow(user?.id ?? null);
+  const profile = mergeProfile(baseProfile, profileRow ?? null);
   const isAdmin = useIsAdmin(user?.id ?? null, auth.ready);
   const sync = useCloudSync(user?.id ?? null, state, setState);
   const [theme, toggleTheme] = useTheme();
@@ -125,7 +129,7 @@ export default function App() {
               </a>
             )}
             <a
-              className={`topbar__link topbar__link--account${route.name === 'account' ? ' topbar__link--active' : ''}`}
+              className={`topbar__link topbar__link--account${route.name === 'account' || route.name === 'profile' ? ' topbar__link--active' : ''}`}
               href={routes.account}
               aria-current={route.name === 'account' ? 'page' : undefined}
             >
@@ -185,6 +189,16 @@ export default function App() {
         {route.name === 'feedback' && <FeedbackPage />}
         {route.name === 'admin' && (
           <AdminPage onNotify={(m) => notify(m)} signedIn={Boolean(user)} isAdmin={isAdmin} currentUserId={user?.id ?? null} />
+        )}
+        {route.name === 'profile' && (
+          <ProfilePage
+            ready={auth.ready}
+            userId={user?.id ?? null}
+            base={baseProfile}
+            row={profileRow}
+            onSaved={setProfileRow}
+            onNotify={(m) => notify(m)}
+          />
         )}
         {route.name === 'account' && (
           <AccountPage

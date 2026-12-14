@@ -193,6 +193,8 @@ export interface UserRow {
   email: string | null;
   name: string | null;
   avatar_url: string | null;
+  /** Photo uploaded on their profile page, if any; it wins over avatar_url. */
+  avatar_path?: string | null;
   /** How they sign in: 'google', 'email' or both. */
   providers: string[];
   is_admin: boolean;

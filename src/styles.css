@@ -3359,3 +3359,109 @@ input[type='email'] {
 .admin-actions .btn {
   white-space: nowrap;
 }
+
+/* Profile page */
+.user-avatar--xl {
+  width: 88px;
+  height: 88px;
+  font-size: 1.6rem;
+}
+
+.profile-form {
+  gap: 1.5rem;
+}
+
+.profile-photo {
+  display: flex;
+  align-items: center;
+  gap: 1.25rem;
+  margin: -0.5rem;
+  padding: 0.5rem;
+  border: 1.5px dashed transparent;
+  border-radius: var(--radius);
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.profile-photo--drag {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+}
+
+.profile-photo__pick {
+  position: relative;
+  flex-shrink: 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  cursor: pointer;
+}
+
+.profile-photo__pick:disabled {
+  cursor: progress;
+}
+
+.profile-photo__pick:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+}
+
+.profile-photo__badge {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: var(--text);
+  color: var(--bg);
+  box-shadow: 0 0 0 3px var(--surface);
+  transition: transform 0.15s ease;
+}
+
+.profile-photo__pick:hover .profile-photo__badge {
+  transform: scale(1.08);
+}
+
+.profile-photo__badge .spinner {
+  width: 14px;
+  height: 14px;
+}
+
+.profile-photo__text {
+  display: grid;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.profile-photo__title {
+  font-weight: 600;
+  font-size: 0.9375rem;
+}
+
+.profile-photo__hint,
+.profile-form__hint {
+  font-size: 0.8125rem;
+}
+
+.profile-photo__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 0.25rem;
+}
+
+.profile-form input[readonly] {
+  background: var(--surface-2);
+  color: var(--muted);
+  cursor: default;
+}
+
+@media (max-width: 420px) {
+  .profile-photo {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

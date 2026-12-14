@@ -36,6 +36,7 @@ import { routes } from '../lib/router';
 import { Dialog } from './Dialog';
 import { Money } from './Money';
 import { TypeEmoji } from './TypeEmoji';
+import { avatarUrlFor } from '../lib/userProfile';
 import { UserAvatar } from './UserAvatar';
 
 interface Props {
@@ -722,7 +723,7 @@ function UsersSection({
           <tr key={u.id}>
             <td>
               <span className="admin-table__group">
-                <UserAvatar profile={{ name: u.name, email: u.email, avatarUrl: u.avatar_url }} size="sm" />
+                <UserAvatar profile={{ name: u.name, email: u.email, avatarUrl: u.avatar_path ? avatarUrlFor(u.avatar_path) : u.avatar_url }} size="sm" />
                 <span>
                   {u.name ?? u.email ?? '—'}
                   {u.is_admin && <span className="pill pill--admin admin-table__badge">Admin</span>}

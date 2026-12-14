@@ -70,6 +70,9 @@ export function AccountPage({ profile, isAdmin, ready, syncStatus, groupCount, o
                 Try again
               </button>
             )}
+            <a className="btn btn--outline" href={routes.profile}>
+              Edit profile
+            </a>
             <a className="btn btn--outline" href={routes.home}>
               Back to your groups
             </a>
