@@ -3465,3 +3465,19 @@ input[type='email'] {
     align-items: flex-start;
   }
 }
+
+/* Admin page: view-only notice for visitors and non-admins */
+.admin-readonly {
+  display: flex;
+  gap: 0.6rem;
+  align-items: baseline;
+  padding: 0.85rem 1rem;
+  border-radius: var(--radius-sm);
+  background: var(--surface-2);
+  color: var(--muted);
+  font-size: 0.9375rem;
+}
+
+.admin-readonly strong {
+  color: var(--text);
+}

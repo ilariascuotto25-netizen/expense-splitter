@@ -57,6 +57,8 @@ type Editing =
   | null;
 
 export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props) {
+  // Anyone can look; only admins can add, edit or delete (the database enforces this too).
+  const canEdit = isAdmin === true;
   const [data, setData] = useState<AdminData | null>(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(true);
@@ -121,8 +123,9 @@ export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props)
             Everything in the database
           </h1>
           <p className="page-header__meta">
-            Add, edit and delete the feedback and groups saved to Supabase. Open to anyone with the link, for the
-            course demo.
+            {canEdit
+              ? 'Add, edit and delete the feedback and groups saved to Supabase.'
+              : 'The feedback and groups saved to Supabase. Anyone with the link can look; only admins can make changes.'}
           </p>
         </div>
         <button type="button" className="btn btn--outline" onClick={load} disabled={loading}>
@@ -130,6 +133,22 @@ export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props)
           {loading ? 'Loading…' : 'Refresh'}
         </button>
       </header>
+
+      {isAdmin === false && (
+        <p className="admin-readonly" role="note">
+          <span aria-hidden="true">👀</span>
+          <span>
+            <strong>View only.</strong>{' '}
+            {signedIn ? (
+              'Your account isn’t an admin, so you can look but not change anything.'
+            ) : (
+              <>
+                <a href={routes.account}>Sign in</a> with an admin account to add, edit or delete.
+              </>
+            )}
+          </span>
+        </p>
+      )}
 
       {error && (
         <p className="form-alert" role="alert">
@@ -184,9 +203,11 @@ export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props)
               </>
             }
             action={
-              <button type="button" className="btn btn--primary btn--sm" onClick={() => setEditing({ kind: 'feedback', row: null })}>
-                Add feedback
-              </button>
+              canEdit && (
+                <button type="button" className="btn btn--primary btn--sm" onClick={() => setEditing({ kind: 'feedback', row: null })}>
+                  Add feedback
+                </button>
+              )
             }
           >
             <thead>
@@ -196,9 +217,11 @@ export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props)
                 <th scope="col">Topic</th>
                 <th scope="col">Message</th>
                 <th scope="col">From</th>
-                <th scope="col">
-                  <span className="visually-hidden">Actions</span>
-                </th>
+                {canEdit && (
+                  <th scope="col">
+                    <span className="visually-hidden">Actions</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -223,13 +246,15 @@ export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props)
                         </>
                       )}
                     </td>
-                    <td>
-                      <RowActions
-                        label={`feedback from ${who}, ${when(f.created_at)}`}
-                        onEdit={() => setEditing({ kind: 'feedback', row: f })}
-                        onDelete={() => removeFeedback(f)}
-                      />
-                    </td>
+                    {canEdit && (
+                      <td>
+                        <RowActions
+                          label={`feedback from ${who}, ${when(f.created_at)}`}
+                          onEdit={() => setEditing({ kind: 'feedback', row: f })}
+                          onDelete={() => removeFeedback(f)}
+                        />
+                      </td>
+                    )}
                   </tr>
                 );
               })}
@@ -286,9 +311,11 @@ export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props)
               </>
             }
             action={
-              <button type="button" className="btn btn--primary btn--sm" onClick={() => setEditing({ kind: 'group', row: null })}>
-                New group
-              </button>
+              canEdit && (
+                <button type="button" className="btn btn--primary btn--sm" onClick={() => setEditing({ kind: 'group', row: null })}>
+                  New group
+                </button>
+              )
             }
           >
             <thead>
@@ -305,9 +332,11 @@ export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props)
                   Spent
                 </th>
                 <th scope="col">Last change</th>
-                <th scope="col">
-                  <span className="visually-hidden">Actions</span>
-                </th>
+                {canEdit && (
+                  <th scope="col">
+                    <span className="visually-hidden">Actions</span>
+                  </th>
+                )}
               </tr>
             </thead>
             <tbody>
@@ -331,13 +360,15 @@ export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props)
                     <Money cents={groupSpent(g.data)} currency={g.data.currency} />
                   </td>
                   <td className="admin-table__nowrap">{when(g.updated_at)}</td>
-                  <td>
-                    <RowActions
-                      label={`group ${g.data.name}`}
-                      onEdit={() => setEditing({ kind: 'group', row: g })}
-                      onDelete={() => removeGroup(g)}
-                    />
-                  </td>
+                  {canEdit && (
+                    <td>
+                      <RowActions
+                        label={`group ${g.data.name}`}
+                        onEdit={() => setEditing({ kind: 'group', row: g })}
+                        onDelete={() => removeGroup(g)}
+                      />
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

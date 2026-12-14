@@ -64,12 +64,21 @@ export async function createFeedback(input: FeedbackInput): Promise<void> {
   check(await (await getSupabase()).from('feedback').insert(feedbackRow(input)));
 }
 
+/**
+ * The database quietly skips rows someone isn't allowed to change, so a change
+ * that touched nothing means "not allowed" (or the row is already gone).
+ */
+function changedSomething(result: { data: unknown[] | null; error: { message: string } | null }) {
+  check(result);
+  if (!result.data?.length) throw new Error('Not allowed: only admins can change this');
+}
+
 export async function updateFeedback(id: number, input: FeedbackInput): Promise<void> {
-  check(await (await getSupabase()).from('feedback').update(feedbackRow(input)).eq('id', id));
+  changedSomething(await (await getSupabase()).from('feedback').update(feedbackRow(input)).eq('id', id).select('id'));
 }
 
 export async function deleteFeedback(id: number): Promise<void> {
-  check(await (await getSupabase()).from('feedback').delete().eq('id', id));
+  changedSomething(await (await getSupabase()).from('feedback').delete().eq('id', id).select('id'));
 }
 
 // ---------- Groups: create, update, delete ----------
@@ -94,16 +103,17 @@ export function applyGroupEdit(group: SplitEvent, input: GroupInput): SplitEvent
 
 export async function updateGroup(row: GroupRow, input: GroupInput): Promise<void> {
   const data = applyGroupEdit(row.data, input);
-  check(
+  changedSomething(
     await (await getSupabase())
       .from('groups')
       .update({ data, updated_at: new Date().toISOString() })
-      .eq('row_id', row.row_id),
+      .eq('row_id', row.row_id)
+      .select('row_id'),
   );
 }
 
 export async function deleteGroup(row: GroupRow): Promise<void> {
-  check(await (await getSupabase()).from('groups').delete().eq('row_id', row.row_id));
+  changedSomething(await (await getSupabase()).from('groups').delete().eq('row_id', row.row_id).select('row_id'));
 }
 
 // ---------- Summaries ----------
