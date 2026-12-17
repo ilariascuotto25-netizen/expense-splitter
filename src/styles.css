@@ -2572,7 +2572,7 @@ input[type='email'] {
    ========================================================================== */
 :root {
   /* A spring with a small overshoot. */
-  --ease-spring: cubic-bezier(0.34, 1.36, 0.64, 1);
+  --ease-spring: cubic-bezier(0.34, 1.2, 0.64, 1);
 }
 
 /* Each page glides in when you navigate. */
@@ -3648,4 +3648,114 @@ input[type='email'] {
   color: var(--text);
   font-weight: 600;
   text-underline-offset: 2px;
+}
+
+/* ==========================================================================
+   Finish: browser surfaces and touch
+   The parts the browser draws (selection, caret, native checkboxes, the
+   scrollbar) take the app's colours, and every control is at least 44px
+   to a finger without changing how it looks with a mouse.
+   ========================================================================== */
+::selection {
+  background: color-mix(in srgb, var(--accent) 24%, transparent);
+  color: var(--text);
+}
+
+html {
+  accent-color: var(--accent);
+  scrollbar-color: var(--line-strong) transparent;
+  -webkit-tap-highlight-color: transparent;
+}
+
+input,
+textarea {
+  caret-color: var(--accent);
+}
+
+/* Without the grey tap flash, small controls show the press themselves. */
+.icon-btn:active,
+.chip__remove:active {
+  background: var(--surface-2);
+  transform: scale(0.92);
+}
+
+.icon-btn,
+.chip__remove {
+  transition:
+    background-color var(--speed) var(--ease),
+    color var(--speed) var(--ease),
+    border-color var(--speed) var(--ease),
+    transform 120ms var(--ease);
+}
+
+.topbar__link:active {
+  background: var(--surface-2);
+}
+
+@media (pointer: coarse) {
+  .icon-btn,
+  .theme-toggle {
+    width: 44px;
+    height: 44px;
+  }
+
+  .topbar__link {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+  }
+
+  .back-link {
+    min-height: 44px;
+    margin-bottom: 0.5rem;
+  }
+
+  .brand,
+  .chip--add {
+    min-height: 44px;
+  }
+
+  .brand {
+    min-width: 44px;
+  }
+
+  /* Small text links and the chip ✕ keep their size but get a bigger,
+     invisible tap area. */
+  .chip__remove,
+  .recap__open,
+  .link-btn,
+  .stat__link {
+    position: relative;
+  }
+
+  .chip__remove::after,
+  .recap__open::after,
+  .link-btn::after,
+  .stat__link::after {
+    content: '';
+    position: absolute;
+    inset: -12px -8px;
+  }
+
+  .chip__remove::after {
+    inset: -7px;
+    border-radius: 50%;
+  }
+}
+
+/* Phones keep a hover state after a tap, so cards would stay lifted. */
+@media (hover: none) {
+  .event-card:hover {
+    box-shadow: var(--shadow);
+    transform: none;
+  }
+
+  .event-card:hover .type-emoji {
+    transform: none;
+  }
+
+  .btn--primary:not(:disabled):hover {
+    transform: none;
+    box-shadow: none;
+  }
 }
