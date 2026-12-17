@@ -3849,3 +3849,8 @@ textarea {
     overflow-wrap: anywhere;
   }
 }
+
+/* Holds the space while a page that loads on demand arrives (usually instant). */
+.page-loading {
+  min-height: 60vh;
+}

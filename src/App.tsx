@@ -1,10 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { AccountPage } from './components/AccountPage';
-import { ProfilePage } from './components/ProfilePage';
-import { AdminPage } from './components/AdminPage';
+import { Suspense, lazy, useCallback, useEffect, useRef, useState, type RefObject } from 'react';
 import { UserAvatar } from './components/UserAvatar';
 import { EventPage } from './components/EventPage';
-import { FeedbackPage } from './components/FeedbackPage';
 import { HomePage } from './components/HomePage';
 import { NewEventPage } from './components/NewEventPage';
 import { SettlePage } from './components/SettlePage';
@@ -20,6 +16,43 @@ import { usePersistentState } from './lib/storage';
 import { signOut, useAuth, useCloudSync } from './lib/sync';
 import { useTheme } from './lib/theme';
 import type { AppState, SplitEvent } from './lib/types';
+
+// Pages most visitors never open load in their own files, so the first
+// screen only waits for what it shows.
+const loadAccount = () => import('./components/AccountPage');
+const loadProfile = () => import('./components/ProfilePage');
+const loadAdmin = () => import('./components/AdminPage');
+const loadFeedback = () => import('./components/FeedbackPage');
+const AccountPage = lazy(() => loadAccount().then((m) => ({ default: m.AccountPage })));
+const ProfilePage = lazy(() => loadProfile().then((m) => ({ default: m.ProfilePage })));
+const AdminPage = lazy(() => loadAdmin().then((m) => ({ default: m.AdminPage })));
+const FeedbackPage = lazy(() => loadFeedback().then((m) => ({ default: m.FeedbackPage })));
+
+/** Fetches those pages once the browser is idle, so opening one later is instant. */
+function usePrefetchPages() {
+  useEffect(() => {
+    const prefetch = () => {
+      for (const load of [loadAccount, loadFeedback, loadProfile, loadAdmin]) load().catch(() => {});
+    };
+    // Wait until the first screen has fully loaded, then a moment more.
+    let id = 0;
+    const later = () => (id = window.setTimeout(prefetch, 2000));
+    if (document.readyState === 'complete') later();
+    else window.addEventListener('load', later, { once: true });
+    return () => {
+      window.removeEventListener('load', later);
+      window.clearTimeout(id);
+    };
+  }, []);
+}
+
+/** A page that arrives late still gets the focus a page change gives its title. */
+function FocusTitle({ navigated }: { navigated: RefObject<boolean> }) {
+  useEffect(() => {
+    if (navigated.current) document.getElementById('page-title')?.focus({ preventScroll: true });
+  }, [navigated]);
+  return null;
+}
 
 interface Toast {
   message: string;
@@ -42,6 +75,8 @@ export default function App() {
   const [toast, setToast] = useState<Toast | null>(null);
   const toastTimer = useRef<number | undefined>(undefined);
   const firstRender = useRef(true);
+  const navigated = useRef(false);
+  usePrefetchPages();
 
   useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
@@ -52,6 +87,7 @@ export default function App() {
       firstRender.current = false;
       return;
     }
+    navigated.current = true;
     window.scrollTo(0, 0);
     document.getElementById('page-title')?.focus({ preventScroll: true });
   }, [routeKey]);
@@ -228,8 +264,9 @@ export default function App() {
           />
         )}
         {route.name === 'settle' && <SettlePage events={state.events} />}
-        {route.name === 'feedback' && <FeedbackPage />}
-        {route.name === 'admin' && (
+        <Suspense fallback={<div className="page-loading" aria-busy="true" />}>
+          {route.name === 'feedback' && <FeedbackPage />}
+          {route.name === 'admin' && (
           <AdminPage onNotify={(m) => notify(m)} signedIn={Boolean(user)} isAdmin={isAdmin} currentUserId={user?.id ?? null} />
         )}
         {route.name === 'profile' && (
@@ -253,6 +290,10 @@ export default function App() {
             onSignOut={handleSignOut}
           />
         )}
+          {(route.name === 'feedback' || route.name === 'admin' || route.name === 'profile' || route.name === 'account') && (
+            <FocusTitle key={route.name} navigated={navigated} />
+          )}
+        </Suspense>
         {route.name === 'new' && (
           <NewEventPage
             friends={state.friends}
