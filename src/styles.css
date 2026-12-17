@@ -3759,3 +3759,93 @@ textarea {
     box-shadow: none;
   }
 }
+
+/* Admin tables on phones: each row becomes a small card. The main item
+   (rating, group or user) leads, the message gets the full width, and the
+   rest reads as "label … value" lines, with the buttons last. */
+@media (max-width: 639px) {
+  .admin-table-wrap {
+    overflow: visible;
+    margin: 0;
+    padding: 0;
+  }
+
+  .admin-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .admin-table,
+  .admin-table tbody {
+    display: block;
+  }
+
+  .admin-table tr {
+    display: flex;
+    flex-direction: column;
+    gap: 0.35rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .admin-table thead + tbody tr:first-child {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .admin-table tbody tr:last-child {
+    border-bottom: 0;
+  }
+
+  .admin-table td,
+  .admin-table tbody tr:last-child td {
+    display: flow-root;
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+
+  .admin-table td {
+    text-align: right !important;
+  }
+
+  .admin-table td::before {
+    content: attr(data-label);
+    float: left;
+    margin-right: 1rem;
+    color: var(--muted);
+  }
+
+  .admin-table td.admin-table__lead {
+    order: -2;
+    margin-bottom: 0.15rem;
+    font-weight: 500;
+    text-align: left !important;
+  }
+
+  .admin-table td.admin-table__wide {
+    order: -1;
+    margin-bottom: 0.35rem;
+    max-width: none;
+    min-width: 0;
+    color: var(--text);
+    text-align: left !important;
+  }
+
+  .admin-table td.admin-table__lead::before,
+  .admin-table td.admin-table__wide::before,
+  .admin-table td.admin-table__row-actions::before {
+    content: none;
+  }
+
+  .admin-table td.admin-table__row-actions {
+    margin-top: 0.35rem;
+  }
+
+  .admin-table td a {
+    overflow-wrap: anywhere;
+  }
+}

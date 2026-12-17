@@ -231,14 +231,14 @@ export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props)
                 const who = f.name ?? 'Anonymous';
                 return (
                   <tr key={f.id}>
-                    <td className="admin-table__nowrap">{when(f.created_at)}</td>
-                    <td className="admin-table__nowrap">
+                    <td className="admin-table__nowrap" data-label="Sent">{when(f.created_at)}</td>
+                    <td className="admin-table__nowrap admin-table__lead" data-label="Rating">
                       <span aria-hidden="true">{rating?.emoji} </span>
                       {f.rating}/5 {rating?.label}
                     </td>
-                    <td className="admin-table__nowrap">{f.topic}</td>
-                    <td className="admin-table__message">{f.message}</td>
-                    <td>
+                    <td className="admin-table__nowrap" data-label="Topic">{f.topic}</td>
+                    <td className="admin-table__message admin-table__wide" data-label="Message">{f.message}</td>
+                    <td data-label="From">
                       {f.name ?? <span className="muted">Anonymous</span>}
                       {f.email && (
                         <>
@@ -248,7 +248,7 @@ export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props)
                       )}
                     </td>
                     {canEdit && (
-                      <td>
+                      <td className="admin-table__row-actions">
                         <RowActions
                           label={`feedback from ${who}, ${when(f.created_at)}`}
                           onEdit={() => setEditing({ kind: 'feedback', row: f })}
@@ -343,7 +343,7 @@ export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props)
             <tbody>
               {groups.map((g) => (
                 <tr key={g.row_id}>
-                  <td>
+                  <td className="admin-table__lead" data-label="Group">
                     <span className="admin-table__group">
                       <TypeEmoji type={g.data.type} />
                       <span>
@@ -352,17 +352,17 @@ export function AdminPage({ onNotify, signedIn, isAdmin, currentUserId }: Props)
                       </span>
                     </span>
                   </td>
-                  <td className="admin-table__nowrap">
+                  <td className="admin-table__nowrap" data-label="Saved by">
                     {g.owner_id ? 'A signed-in user' : <span className="muted">Admin page</span>}
                   </td>
-                  <td className="admin-table__num">{g.data.people.length}</td>
-                  <td className="admin-table__num">{g.data.expenses.filter((e) => e.kind !== 'payment').length}</td>
-                  <td className="admin-table__num admin-table__nowrap">
+                  <td className="admin-table__num" data-label="People">{g.data.people.length}</td>
+                  <td className="admin-table__num" data-label="Expenses">{g.data.expenses.filter((e) => e.kind !== 'payment').length}</td>
+                  <td className="admin-table__num admin-table__nowrap" data-label="Spent">
                     <Money cents={groupSpent(g.data)} currency={g.data.currency} />
                   </td>
-                  <td className="admin-table__nowrap">{when(g.updated_at)}</td>
+                  <td className="admin-table__nowrap" data-label="Last change">{when(g.updated_at)}</td>
                   {canEdit && (
-                    <td>
+                    <td className="admin-table__row-actions">
                       <RowActions
                         label={`group ${g.data.name}`}
                         onEdit={() => setEditing({ kind: 'group', row: g })}
@@ -508,7 +508,7 @@ function AdminSection({
             </div>
           ) : (
             // Focusable so keyboard users can scroll wide tables sideways.
-            <div className="admin-table-wrap" role="region" aria-label={`${title} table, scrolls sideways`} tabIndex={0}>
+            <div className="admin-table-wrap" role="region" aria-label={`${title} table`} tabIndex={0}>
               <table className="admin-table">{children}</table>
             </div>
           )}
@@ -753,7 +753,7 @@ function UsersSection({
       <tbody>
         {shown.map((u) => (
           <tr key={u.id}>
-            <td>
+            <td className="admin-table__lead" data-label="User">
               <span className="admin-table__group">
                 <UserAvatar profile={{ name: u.name, email: u.email, avatarUrl: u.avatar_path ? avatarUrlFor(u.avatar_path) : u.avatar_url }} size="sm" />
                 <span>
@@ -763,11 +763,11 @@ function UsersSection({
                 </span>
               </span>
             </td>
-            <td className="admin-table__nowrap">{u.providers.map((p) => PROVIDER_LABEL[p] ?? p).join(' · ') || '—'}</td>
-            <td className="admin-table__nowrap">{when(u.created_at)}</td>
-            <td className="admin-table__nowrap">{when(u.last_sign_in_at)}</td>
-            <td className="admin-table__num">{counts.get(u.id) ?? 0}</td>
-            <td>
+            <td className="admin-table__nowrap" data-label="Signs in with">{u.providers.map((p) => PROVIDER_LABEL[p] ?? p).join(' · ') || '—'}</td>
+            <td className="admin-table__nowrap" data-label="Joined">{when(u.created_at)}</td>
+            <td className="admin-table__nowrap" data-label="Last sign-in">{when(u.last_sign_in_at)}</td>
+            <td className="admin-table__num" data-label="Groups">{counts.get(u.id) ?? 0}</td>
+            <td className="admin-table__row-actions">
               <div className="admin-actions">
                 {u.id === currentUserId ? (
                   <span className="muted admin-actions__note">You</span>
