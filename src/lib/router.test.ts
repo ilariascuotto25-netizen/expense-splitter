@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { parseHash, routes } from './router';
+import { HOME_TITLE, parseHash, routes, titleFor } from './router';
 
 describe('parseHash', () => {
   it('maps hashes to routes', () => {
@@ -15,5 +15,14 @@ describe('parseHash', () => {
     expect(routes.event('abc')).toBe('#/group/abc');
     expect(parseHash('#/event/old-link')).toEqual({ name: 'event', id: 'old-link' });
     expect(parseHash('#/nope/really')).toEqual({ name: 'home' });
+  });
+});
+
+describe('titleFor', () => {
+  it('names each page for the browser tab', () => {
+    expect(titleFor({ name: 'home' })).toBe(HOME_TITLE);
+    expect(titleFor({ name: 'settle' })).toBe('Settle up · Splitzy');
+    expect(titleFor({ name: 'event', id: 'g1' }, 'Ski weekend')).toBe('Ski weekend · Splitzy');
+    expect(titleFor({ name: 'event', id: 'gone' })).toBe('Group not found · Splitzy');
   });
 });

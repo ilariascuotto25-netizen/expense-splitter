@@ -41,3 +41,21 @@ export function useRoute(): Route {
   }, []);
   return route;
 }
+
+export const HOME_TITLE = 'Splitzy: split bills and shared expenses with friends';
+
+const PAGE_TITLES: Record<Exclude<Route['name'], 'home' | 'event'>, string> = {
+  new: 'New group',
+  settle: 'Settle up',
+  feedback: 'Feedback',
+  account: 'Account',
+  profile: 'Your profile',
+  admin: 'Admin',
+};
+
+/** The browser tab title for a page; groups use their own name. */
+export function titleFor(route: Route, groupName?: string): string {
+  if (route.name === 'home') return HOME_TITLE;
+  const page = route.name === 'event' ? (groupName ?? 'Group not found') : PAGE_TITLES[route.name];
+  return `${page} · Splitzy`;
+}

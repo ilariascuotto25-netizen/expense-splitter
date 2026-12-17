@@ -1,0 +1,6 @@
+# Splitzy: everything public may be indexed. App pages live behind #/ links, which
+# search engines treat as the home page, so there's nothing private to block here.
+User-agent: *
+Allow: /
+
+Sitemap: https://expense-splitter-gamma-puce.vercel.app/sitemap.xml

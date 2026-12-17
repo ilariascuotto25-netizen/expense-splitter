@@ -71,3 +71,11 @@ src/
 ```
 
 Built with React, TypeScript and Vite. Type: Manrope (headings), Inter (text and figures), DM Serif Display (logo only).
+
+## Search and sharing
+
+- **Canonical address:** `https://expense-splitter-gamma-puce.vercel.app/`. The GitHub Pages copy points search engines there, so the two aren't treated as duplicates.
+- `index.html` has the title, description, link-preview tags (Open Graph and X/Twitter, with `public/og-image.png`, 1200×630) and structured data describing Splitzy as a free web app.
+- `public/robots.txt` and `public/sitemap.xml` list the public pages; `public/manifest.webmanifest` and the icons let people add Splitzy to their phone's home screen.
+- Each page sets its own browser-tab title (`titleFor` in `src/lib/router.ts`).
+- After deploying, add the site to [Google Search Console](https://search.google.com/search-console) and submit the sitemap to get it indexed faster.

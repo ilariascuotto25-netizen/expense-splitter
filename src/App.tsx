@@ -10,7 +10,7 @@ import { NewEventPage } from './components/NewEventPage';
 import { SettlePage } from './components/SettlePage';
 import { ToastRegion } from './components/ToastRegion';
 import { createEvent } from './lib/events';
-import { navigate, routes, useRoute } from './lib/router';
+import { navigate, routes, titleFor, useRoute } from './lib/router';
 import { useIsAdmin } from './lib/admin';
 import { addFriends, friendNameProblem, removeFriend, renameFriend, useFriendsSync } from './lib/friends';
 import { profileOf } from './lib/profile';
@@ -128,6 +128,10 @@ export default function App() {
   }
 
   const currentEvent = route.name === 'event' ? state.events.find((e) => e.id === route.id) : undefined;
+  const pageTitle = titleFor(route, currentEvent?.name);
+  useEffect(() => {
+    document.title = pageTitle;
+  }, [pageTitle]);
 
   return (
     <>
