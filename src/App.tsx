@@ -217,13 +217,6 @@ export default function App() {
               )}
               {profile ? 'Account' : 'Sign in'}
             </a>
-            <a
-              className={`topbar__link${route.name === 'feedback' ? ' topbar__link--active' : ''}`}
-              href={routes.feedback}
-              aria-current={route.name === 'feedback' ? 'page' : undefined}
-            >
-              Feedback
-            </a>
             <button
               type="button"
               className="icon-btn theme-toggle"
@@ -342,7 +335,9 @@ export default function App() {
           <nav className="site-footer__links" aria-label="About Splitzy">
             <a href="privacy.html">Privacy</a>
             <a href="terms.html">Terms</a>
-            <a href={routes.feedback}>Feedback</a>
+            <a href={routes.feedback} aria-current={route.name === 'feedback' ? 'page' : undefined}>
+              Feedback
+            </a>
           </nav>
         </div>
       </footer>
