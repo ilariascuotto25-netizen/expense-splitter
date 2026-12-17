@@ -8,6 +8,7 @@ import { ToastRegion } from './components/ToastRegion';
 import { createEvent } from './lib/events';
 import { navigate, routes, titleFor, useRoute } from './lib/router';
 import { useIsAdmin } from './lib/admin';
+import { trackPage } from './lib/analytics';
 import { addFriends, friendNameProblem, removeFriend, renameFriend, useFriendsSync } from './lib/friends';
 import { profileOf } from './lib/profile';
 import { mergeProfile, useProfileRow } from './lib/userProfile';
@@ -82,6 +83,10 @@ export default function App() {
 
   // On page change: start at the top and move focus to the new page title for screen readers.
   const routeKey = route.name === 'event' ? `event:${route.id}` : route.name;
+  useEffect(() => {
+    trackPage(route);
+    // Counted once per page change, not on every render of the same page.
+  }, [routeKey]);
   useEffect(() => {
     if (firstRender.current) {
       firstRender.current = false;
