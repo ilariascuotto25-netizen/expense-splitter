@@ -334,6 +334,19 @@ export default function App() {
           ))}
       </main>
 
+      <footer className="site-footer">
+        <div className="site-footer__inner">
+          <p className="site-footer__brand">
+            Splitzy<span className="brand__dot" aria-hidden="true">.</span> Split fairly, settle simply.
+          </p>
+          <nav className="site-footer__links" aria-label="About Splitzy">
+            <a href="privacy.html">Privacy</a>
+            <a href="terms.html">Terms</a>
+            <a href={routes.feedback}>Feedback</a>
+          </nav>
+        </div>
+      </footer>
+
       <ToastRegion toastKey={toast} message={toast?.message ?? null}>
         {toast && (
           <div className="toast">
